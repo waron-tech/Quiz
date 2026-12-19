@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Aaron's Group Quiz</title>
+  <title>Aaron's Group Quiz — Party Vote Edition</title>
   <!-- Tailwind CSS CDN for zero-build GitHub Pages deployment -->
   <script src="https://cdn.tailwindcss.com"></script>
   <!-- Google Fonts: Inter -->
@@ -13,7 +13,7 @@
   <style>
     * { box-sizing: border-box; font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif; }
     body {
-      background: radial-gradient(circle at top, #1f1235 0%, #09090b 55%, #050507 100%);
+      background: radial-gradient(circle at top, #23123f 0%, #09090b 55%, #050507 100%);
       color: #f4f4f5;
       min-height: 100vh;
       overflow-x: hidden;
@@ -37,9 +37,9 @@
     }
     details > summary::-webkit-details-marker { display: none; }
     .glass-card {
-      background: rgba(24, 24, 27, 0.84);
+      background: rgba(24, 24, 27, 0.86);
       backdrop-filter: blur(14px);
-      border: 1px solid rgba(63, 63, 70, 0.65);
+      border: 1px solid rgba(63, 63, 70, 0.7);
     }
   </style>
 </head>
@@ -49,16 +49,22 @@
     <!-- Persistent Brand Header -->
     <header class="mb-6 flex items-center justify-between gap-3">
       <button type="button" onclick="confirmLeaveToHome()" class="flex items-center gap-2.5 text-left group">
-        <div class="flex h-10 w-10 items-center justify-center rounded-2xl bg-gradient-to-br from-fuchsia-500 via-pink-500 to-orange-500 text-lg font-black text-white shadow-lg shadow-fuchsia-500/20 group-hover:scale-105 transition">
+        <div class="flex h-10 w-10 items-center justify-center rounded-2xl bg-gradient-to-br from-indigo-500 via-fuchsia-500 to-orange-500 text-lg font-black text-white shadow-lg shadow-fuchsia-500/20 group-hover:scale-105 transition">
           A
         </div>
         <div>
           <div class="text-sm font-black tracking-tight text-white">Aaron's Group Quiz</div>
-          <div class="text-[11px] font-medium text-zinc-400">Party Vote Edition</div>
+          <div id="header-sync-subtitle" class="text-[11px] font-medium text-zinc-400">Pass-and-Play / Local Sync</div>
         </div>
       </button>
-      <div id="room-pill" class="hidden rounded-full bg-zinc-900 border border-zinc-700 px-3 py-1 text-[11px] font-mono font-bold text-fuchsia-300">
-        ROOM: <span id="header-room-code">----</span>
+      <div class="flex items-center gap-2">
+        <div id="sync-status-dot" class="hidden sm:inline-flex items-center gap-1.5 rounded-full bg-zinc-900 border border-zinc-700 px-2.5 py-1 text-[10px] font-bold text-zinc-300">
+          <span class="h-2 w-2 rounded-full bg-amber-400"></span>
+          <span id="sync-status-label">Local</span>
+        </div>
+        <div id="room-pill" class="hidden rounded-full bg-zinc-900 border border-fuchsia-500/50 px-3 py-1 text-[11px] font-mono font-bold text-fuchsia-300">
+          <span id="header-room-code">----</span>
+        </div>
       </div>
     </header>
 
@@ -73,11 +79,11 @@
         </div>
 
         <h1 class="text-3xl sm:text-4xl font-black tracking-tight text-white leading-tight">
-          Who in the group is <span class="bg-gradient-to-r from-fuchsia-400 via-rose-400 to-orange-400 bg-clip-text text-transparent">most likely</span>...?
+          Who in the group is <span class="bg-gradient-to-r from-indigo-400 via-pink-400 to-orange-400 bg-clip-text text-transparent">most likely</span>...?
         </h1>
 
         <p class="text-sm text-zinc-400 max-w-md mx-auto leading-relaxed">
-          Tap a friend's name to vote. Mix <strong class="text-zinc-200">Standard</strong>, <strong class="text-rose-300">Spicy</strong>, and <strong class="text-orange-300">Friendship Breaker</strong> rounds—or let the group vote on which modes get unlocked.
+          Tap a friend's name to vote. Mix <strong class="text-zinc-200">Standard</strong>, <strong class="text-pink-300">Spicy</strong>, and <strong class="text-orange-300">Friendship Breaker</strong> rounds—or put the modes to a live group vote.
         </p>
 
         <!-- Bank Breakdown Pills -->
@@ -86,9 +92,9 @@
             <div class="text-base font-black text-white">4,000</div>
             <div class="text-[10px] font-semibold uppercase tracking-wider text-zinc-400">Standard</div>
           </div>
-          <div class="rounded-2xl bg-rose-950/35 border border-rose-500/35 p-2.5">
-            <div class="text-base font-black text-rose-300">500</div>
-            <div class="text-[10px] font-semibold uppercase tracking-wider text-rose-300/80">🌶️ Spicy</div>
+          <div class="rounded-2xl bg-pink-950/35 border border-pink-500/35 p-2.5">
+            <div class="text-base font-black text-pink-300">500</div>
+            <div class="text-[10px] font-semibold uppercase tracking-wider text-pink-300/80">🌶️ Spicy</div>
           </div>
           <div class="rounded-2xl bg-orange-950/35 border border-orange-500/35 p-2.5">
             <div class="text-base font-black text-orange-300">500</div>
@@ -97,7 +103,7 @@
         </div>
 
         <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 pt-2">
-          <button type="button" onclick="showScreen('host')" class="w-full rounded-2xl bg-gradient-to-r from-fuchsia-600 to-pink-600 hover:from-fuchsia-500 hover:to-pink-500 px-5 py-3.5 text-sm font-extrabold text-white shadow-lg shadow-fuchsia-600/25 transition active:scale-[0.98]">
+          <button type="button" onclick="openHostSetup()" class="w-full rounded-2xl bg-gradient-to-r from-indigo-600 via-fuchsia-600 to-pink-600 hover:from-indigo-500 hover:to-pink-500 px-5 py-3.5 text-sm font-extrabold text-white shadow-lg shadow-fuchsia-600/25 transition active:scale-[0.98]">
             Host a Game
           </button>
           <button type="button" onclick="showScreen('join')" class="w-full rounded-2xl bg-zinc-800 hover:bg-zinc-700 border border-zinc-600 px-5 py-3.5 text-sm font-extrabold text-white transition active:scale-[0.98]">
@@ -106,9 +112,52 @@
         </div>
       </div>
 
-      <p class="text-center text-[11px] text-zinc-500">
-        Standalone GitHub Pages build · Works in pass-and-play mode or synced across browser tabs via <code class="text-zinc-400">localStorage</code> + <code class="text-zinc-400">BroadcastChannel</code>.
+      <p class="text-center text-[11px] text-zinc-500 leading-relaxed">
+        GitHub Pages ready · Works offline out-of-the-box for <strong class="text-zinc-400">pass-and-play &amp; same-browser tabs</strong>.<br />
+        Want friends on separate phones? Use the optional <strong class="text-emerald-400">Live Multi-Phone Sync</strong> inside Host Setup.
       </p>
+    </section>
+
+    <!-- ================================================================
+         SCREEN 1B: MISSING ROOM RECOVERY (when ?room=CODE isn't found locally)
+         ================================================================ -->
+    <section id="screen-missing-room" class="hidden pop-in space-y-4">
+      <div class="glass-card rounded-3xl p-6 sm:p-7 space-y-5 shadow-2xl text-center">
+        <div class="mx-auto flex h-14 w-14 items-center justify-center rounded-2xl bg-amber-500/15 border border-amber-500/40 text-2xl">
+          📡
+        </div>
+        <div class="space-y-2">
+          <div class="inline-block rounded-full bg-amber-500/20 border border-amber-500/40 px-3 py-0.5 text-[11px] font-mono font-bold text-amber-300">
+            ROOM: <span id="missing-room-code">----</span>
+          </div>
+          <h2 class="text-xl font-black text-white">Room not found in this browser</h2>
+          <p class="text-xs sm:text-sm text-zinc-400 leading-relaxed max-w-md mx-auto">
+            Because GitHub Pages serves static files without a built-in server, <strong class="text-zinc-200">localStorage</strong> rooms only exist on the device/browser where they were created.
+          </p>
+        </div>
+
+        <div class="rounded-2xl bg-zinc-950/75 border border-zinc-800 p-4 text-left text-xs text-zinc-400 space-y-2">
+          <div class="font-bold text-zinc-200">How to play together:</div>
+          <ul class="list-disc pl-4 space-y-1">
+            <li><strong class="text-zinc-200">Same device:</strong> Open the invite link in the same browser where the host created it, or create the room right here for pass-and-play.</li>
+            <li><strong class="text-emerald-300">Multiple phones:</strong> Have the host open <strong>Enable Live Multi-Phone Sync</strong> and share a link connected to a free Firebase Realtime Database URL.</li>
+          </ul>
+        </div>
+
+        <div class="grid grid-cols-1 gap-2.5">
+          <button type="button" id="btn-create-missing-room" onclick="createMissingRoomHere()" class="w-full rounded-2xl bg-gradient-to-r from-indigo-600 to-fuchsia-600 hover:from-indigo-500 hover:to-fuchsia-500 py-3.5 text-sm font-extrabold text-white shadow-lg transition active:scale-[0.98]">
+            Create Room Here
+          </button>
+          <div class="grid grid-cols-2 gap-2.5">
+            <button type="button" onclick="openHostSetup()" class="rounded-2xl bg-zinc-800 hover:bg-zinc-700 border border-zinc-600 py-2.5 text-xs font-bold text-white transition">
+              Start New Room
+            </button>
+            <button type="button" onclick="showScreen('home')" class="rounded-2xl bg-zinc-900 hover:bg-zinc-800 border border-zinc-700 py-2.5 text-xs font-bold text-zinc-300 transition">
+              Back Home
+            </button>
+          </div>
+        </div>
+      </div>
     </section>
 
     <!-- ================================================================
@@ -116,13 +165,40 @@
          ================================================================ -->
     <section id="screen-host" class="hidden pop-in space-y-4">
       <div class="glass-card rounded-3xl p-5 sm:p-6 space-y-5 shadow-2xl">
-        <div class="flex items-center justify-between">
+        <div class="flex items-center justify-between gap-2">
           <div>
             <h2 class="text-xl font-black text-white">Host Setup</h2>
-            <p class="text-xs text-zinc-400">Create your room, pick your modes &amp; configure rules.</p>
+            <p class="text-xs text-zinc-400">Create your room, pick modes &amp; configure chaos.</p>
           </div>
           <button type="button" onclick="showScreen('home')" class="rounded-xl bg-zinc-900 hover:bg-zinc-800 border border-zinc-700 px-3 py-1.5 text-xs font-bold text-zinc-300 transition">Back</button>
         </div>
+
+        <!-- Optional Live Multi-Phone Sync Drawer (Zero-SDK Firebase RTDB) -->
+        <details id="cloud-sync-drawer" class="rounded-2xl bg-emerald-950/25 border border-emerald-500/40 overflow-hidden">
+          <summary class="cursor-pointer select-none px-4 py-3 flex items-center justify-between gap-2 hover:bg-emerald-900/20 transition list-none">
+            <div class="flex items-center gap-2">
+              <span class="text-base">🌐</span>
+              <div>
+                <div class="font-bold text-xs text-emerald-300">Enable Live Multi-Phone Sync (Optional)</div>
+                <div class="text-[11px] text-zinc-400">Paste a free Firebase Realtime DB URL for separate phones</div>
+              </div>
+            </div>
+            <span id="cloud-sync-badge" class="rounded-full bg-zinc-900 border border-zinc-700 px-2 py-0.5 text-[10px] font-bold text-zinc-400">OFF</span>
+          </summary>
+          <div class="px-4 pb-4 pt-2 border-t border-emerald-500/20 space-y-2.5 text-xs">
+            <p class="text-[11px] text-zinc-400 leading-relaxed">
+              Works 100% offline with zero config for pass-and-play or multi-tab. To sync across friends' phones on GitHub Pages, create a free Firebase Realtime Database in test mode and paste its URL below (e.g. <code class="text-emerald-300">https://your-app-default-rtdb.firebaseio.com</code>). It will be saved automatically in the invite link!
+            </p>
+            <div class="flex gap-2">
+              <input id="firebase-url-input" type="url" placeholder="https://your-project-default-rtdb.firebaseio.com" class="flex-1 rounded-xl bg-zinc-950 border border-zinc-700 px-3 py-2 text-xs text-white placeholder-zinc-500 focus:outline-none focus:border-emerald-400" />
+              <button type="button" onclick="saveCloudSyncUrl()" class="rounded-xl bg-emerald-500 hover:bg-emerald-400 px-3 py-2 text-xs font-extrabold text-zinc-950 transition">Save</button>
+            </div>
+            <div class="flex items-center justify-between text-[11px]">
+              <span id="firebase-status-text" class="text-zinc-400">Currently using local browser sync only.</span>
+              <button type="button" onclick="clearCloudSyncUrl()" class="text-zinc-400 hover:text-rose-400 underline">Clear</button>
+            </div>
+          </div>
+        </details>
 
         <!-- Host Name & Round Count -->
         <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
@@ -142,6 +218,12 @@
           </div>
         </div>
 
+        <!-- Optional Custom Room Code -->
+        <div id="prefilled-code-banner" class="hidden rounded-xl bg-indigo-950/40 border border-indigo-500/40 px-3.5 py-2 flex items-center justify-between text-xs">
+          <span class="text-indigo-200 font-semibold">Creating room code: <strong id="prefilled-code-label" class="font-mono text-white"></strong></span>
+          <button type="button" onclick="clearPrefilledRoomCode()" class="text-[11px] text-zinc-400 hover:text-white underline">Use random</button>
+        </div>
+
         <!-- Quick Add Friends for Pass-and-Play -->
         <div class="rounded-2xl bg-zinc-950/65 border border-zinc-800 p-4 space-y-2.5">
           <div class="flex items-center justify-between">
@@ -156,9 +238,9 @@
         </div>
 
         <!-- Spicy Mode 3-Way Control (OFF / ON / VOTE) -->
-        <div class="rounded-2xl bg-rose-950/30 border border-rose-500/40 p-4 space-y-3">
+        <div class="rounded-2xl bg-pink-950/30 border border-pink-500/40 p-4 space-y-3">
           <div class="space-y-0.5">
-            <div class="font-bold text-sm text-rose-300 flex items-center gap-1.5">🌶️ Spicy Mode</div>
+            <div class="font-bold text-sm text-pink-300 flex items-center gap-1.5">🌶️ Spicy Mode</div>
             <div class="text-xs text-zinc-400">500 cheeky, flirty &amp; unfiltered party questions.</div>
           </div>
           <div class="grid grid-cols-3 gap-2" role="group" aria-label="Spicy Mode setting">
@@ -195,7 +277,7 @@
           </summary>
 
           <div class="px-4 pb-4 pt-2 space-y-3 border-t border-zinc-800 text-xs">
-            <!-- 1. Anonymous vs. Exposed Rounds -->
+            <!-- 1. Anonymous vs. Exposed Rounds (4-way) -->
             <div class="rounded-xl bg-zinc-950/70 border border-zinc-800 p-3 space-y-2">
               <div class="flex items-center justify-between gap-2">
                 <span class="font-bold text-zinc-100">🕵️ Anonymous vs. Exposed Rounds</span>
@@ -275,7 +357,7 @@
             <label class="flex items-center justify-between gap-3 rounded-xl bg-zinc-950/70 border border-zinc-800 p-3 cursor-pointer">
               <div>
                 <div class="font-bold text-zinc-100">🏆 Superlative Awards Screen</div>
-                <div class="text-[11px] text-zinc-400">Auto-generate Most Trusted, Public Enemy #1, Instigator, Lone Wolf &amp; High Roller.</div>
+                <div class="text-[11px] text-zinc-400">Most Trusted, Public Enemy #1, Instigator, Lone Wolf &amp; High Roller.</div>
               </div>
               <input type="checkbox" id="mod-awards" checked class="h-5 w-5 accent-fuchsia-500 rounded cursor-pointer" />
             </label>
@@ -302,7 +384,7 @@
 
         <p id="host-error" class="hidden text-xs font-semibold text-rose-400"></p>
 
-        <button type="button" onclick="createRoom()" class="w-full rounded-2xl bg-gradient-to-r from-fuchsia-600 to-pink-600 hover:from-fuchsia-500 hover:to-pink-500 py-3.5 text-sm font-extrabold text-white shadow-lg shadow-fuchsia-600/25 transition active:scale-[0.98]">
+        <button type="button" onclick="createRoom()" class="w-full rounded-2xl bg-gradient-to-r from-indigo-600 via-fuchsia-600 to-pink-600 hover:from-indigo-500 hover:to-pink-500 py-3.5 text-sm font-extrabold text-white shadow-lg shadow-fuchsia-600/25 transition active:scale-[0.98]">
           Create Room &amp; Open Lobby
         </button>
       </div>
@@ -316,14 +398,14 @@
         <div class="flex items-center justify-between">
           <div>
             <h2 class="text-xl font-black text-white">Join Room</h2>
-            <p class="text-xs text-zinc-400">Enter the 4-letter code from the host tab.</p>
+            <p class="text-xs text-zinc-400">Enter the room code shared by the host.</p>
           </div>
           <button type="button" onclick="showScreen('home')" class="rounded-xl bg-zinc-900 hover:bg-zinc-800 border border-zinc-700 px-3 py-1.5 text-xs font-bold text-zinc-300 transition">Back</button>
         </div>
         <div class="space-y-3">
           <div>
             <label for="join-code-input" class="text-xs font-bold text-zinc-300">Room Code</label>
-            <input id="join-code-input" type="text" maxlength="6" placeholder="ABCD" class="mt-1 w-full rounded-xl bg-zinc-950 border border-zinc-700 px-4 py-3 text-center text-lg font-mono font-black uppercase tracking-[0.3em] text-fuchsia-300 focus:outline-none focus:border-fuchsia-500" />
+            <input id="join-code-input" type="text" maxlength="8" placeholder="ABCD" class="mt-1 w-full rounded-xl bg-zinc-950 border border-zinc-700 px-4 py-3 text-center text-lg font-mono font-black uppercase tracking-[0.3em] text-fuchsia-300 focus:outline-none focus:border-fuchsia-500" />
           </div>
           <div>
             <label for="join-name-input" class="text-xs font-bold text-zinc-300">Your Name</label>
@@ -331,14 +413,14 @@
           </div>
         </div>
         <p id="join-error" class="hidden text-xs font-semibold text-rose-400"></p>
-        <button type="button" onclick="joinRoom()" class="w-full rounded-2xl bg-gradient-to-r from-fuchsia-600 to-pink-600 hover:from-fuchsia-500 hover:to-pink-500 py-3.5 text-sm font-extrabold text-white transition active:scale-[0.98]">
+        <button type="button" id="btn-join-submit" onclick="joinRoom()" class="w-full rounded-2xl bg-gradient-to-r from-indigo-600 to-fuchsia-600 hover:from-indigo-500 hover:to-fuchsia-500 py-3.5 text-sm font-extrabold text-white transition active:scale-[0.98]">
           Enter Lobby
         </button>
       </div>
     </section>
 
     <!-- ================================================================
-         SCREEN 4: LOBBY
+         SCREEN 4: LOBBY (with Shareable Invite Link!)
          ================================================================ -->
     <section id="screen-lobby" class="hidden pop-in space-y-4">
       <div class="glass-card rounded-3xl p-5 sm:p-6 space-y-4 shadow-2xl">
@@ -347,9 +429,23 @@
             <div class="text-[11px] font-bold uppercase tracking-wider text-zinc-400">Room Code</div>
             <div id="lobby-room-code" class="text-3xl font-mono font-black tracking-[0.2em] text-fuchsia-300">----</div>
           </div>
-          <button type="button" onclick="copyRoomInvite()" class="rounded-xl bg-zinc-800 hover:bg-zinc-700 border border-zinc-600 px-3.5 py-2 text-xs font-bold text-white transition">
-            Copy Code
-          </button>
+          <div id="lobby-sync-badge" class="rounded-full bg-amber-500/15 border border-amber-500/40 px-2.5 py-1 text-[10px] font-bold text-amber-300">
+            Pass-and-Play / Local
+          </div>
+        </div>
+
+        <!-- Prominent Shareable Invite Link Card -->
+        <div class="rounded-2xl bg-indigo-950/35 border border-indigo-500/40 p-3.5 space-y-2.5">
+          <div class="flex items-center justify-between gap-2">
+            <span class="text-xs font-bold text-indigo-200">🔗 Shareable Invite Link</span>
+            <span id="lobby-invite-hint" class="text-[10px] text-zinc-400">Same browser or live sync</span>
+          </div>
+          <div class="flex flex-col sm:flex-row gap-2">
+            <input id="lobby-share-url" type="text" readonly class="flex-1 rounded-xl bg-zinc-950 border border-zinc-700 px-3 py-2 text-[11px] font-mono text-zinc-300 focus:outline-none" />
+            <button type="button" id="btn-copy-invite" onclick="copyInviteLink()" class="shrink-0 rounded-xl bg-indigo-500 hover:bg-indigo-400 px-4 py-2 text-xs font-extrabold text-white transition active:scale-[0.98]">
+              Copy Invite Link
+            </button>
+          </div>
         </div>
 
         <!-- Mode Status Badges -->
@@ -404,14 +500,11 @@
 
         <div id="mode-vote-cards" class="space-y-3"></div>
 
-        <!-- Voter Progress / Host Reveal -->
-        <div id="mode-vote-progress" class="text-center text-xs text-zinc-400"></div>
-
         <div id="mode-vote-host-controls" class="hidden space-y-2 pt-2">
           <button type="button" id="btn-reveal-mode-vote" onclick="forceRevealModeVote()" class="w-full rounded-2xl bg-amber-500 hover:bg-amber-400 py-3 text-sm font-extrabold text-zinc-950 transition">
             Reveal Group Vote Tally
           </button>
-          <button type="button" id="btn-begin-after-vote" onclick="beginQuizAfterModeVote()" class="hidden w-full rounded-2xl bg-gradient-to-r from-fuchsia-600 to-pink-600 hover:from-fuchsia-500 hover:to-pink-500 py-3.5 text-sm font-extrabold text-white transition">
+          <button type="button" id="btn-begin-after-vote" onclick="beginQuizAfterModeVote()" class="hidden w-full rounded-2xl bg-gradient-to-r from-indigo-600 to-fuchsia-600 hover:from-indigo-500 hover:to-fuchsia-500 py-3.5 text-sm font-extrabold text-white transition">
             Begin Question 1 →
           </button>
         </div>
@@ -422,7 +515,6 @@
          SCREEN 5: LIVE QUESTION & REVEAL
          ================================================================ -->
     <section id="screen-question" class="hidden pop-in space-y-4">
-      <!-- Top Progress & Mode Badge -->
       <div class="flex items-center justify-between gap-2 px-1">
         <div class="text-xs font-bold text-zinc-300">
           Question <span id="q-number" class="text-white">1</span> / <span id="q-total">10</span>
@@ -430,25 +522,23 @@
         <div id="q-badges" class="flex flex-wrap items-center justify-end gap-1.5"></div>
       </div>
 
-      <!-- Progress Bar -->
       <div class="h-1.5 w-full overflow-hidden rounded-full bg-zinc-800">
-        <div id="q-progress-bar" class="h-full bg-gradient-to-r from-fuchsia-500 to-orange-400 transition-all duration-300" style="width: 10%"></div>
+        <div id="q-progress-bar" class="h-full bg-gradient-to-r from-indigo-500 via-fuchsia-500 to-orange-400 transition-all duration-300" style="width: 10%"></div>
       </div>
 
-      <!-- Expose Card Banner (when "1 Card Each" mode is active) -->
+      <!-- Expose Card Banner ("1 Card Each" mode) -->
       <div id="expose-card-container" class="hidden"></div>
 
-      <!-- Main Question Card -->
       <div class="glass-card rounded-3xl p-5 sm:p-6 space-y-5 shadow-2xl">
         <h2 id="q-text" class="text-xl sm:text-2xl font-black text-white leading-snug text-center">
           Loading question...
         </h2>
 
-        <!-- Pass-and-Play Active Voter Switcher (shown when host added multiple players locally) -->
+        <!-- Pass-and-Play Active Voter Switcher -->
         <div id="pass-play-voter-bar" class="hidden rounded-2xl bg-zinc-950/80 border border-zinc-800 p-3 space-y-2">
           <div class="flex items-center justify-between text-[11px]">
             <span class="font-bold text-zinc-300">Voting as: <span id="active-voter-name" class="text-fuchsia-300">Host</span></span>
-            <span class="text-zinc-500">Tap a name to switch player</span>
+            <span class="text-zinc-500">Tap a name to switch</span>
           </div>
           <div id="pass-play-voter-chips" class="flex flex-wrap gap-1.5"></div>
         </div>
@@ -463,13 +553,13 @@
           </button>
         </div>
 
-        <!-- Voting Grid (Live Phase) -->
+        <!-- Voting Grid -->
         <div id="q-vote-area" class="space-y-3">
           <div id="q-options-grid" class="grid grid-cols-1 sm:grid-cols-2 gap-2.5"></div>
           <div id="q-vote-status" class="text-center text-xs text-zinc-400"></div>
         </div>
 
-        <!-- Side Bet Panel (Predict the Winner) -->
+        <!-- Side Bet Panel -->
         <div id="q-sidebet-area" class="hidden rounded-2xl bg-emerald-950/25 border border-emerald-500/35 p-3.5 space-y-2">
           <div class="text-xs font-bold text-emerald-300">🎯 Side Bet: Who will the group pick?</div>
           <div id="q-sidebet-grid" class="flex flex-wrap gap-1.5"></div>
@@ -478,18 +568,18 @@
         <!-- Reveal Phase -->
         <div id="q-reveal-area" class="hidden space-y-4">
           <div id="q-reveal-bars" class="space-y-2.5"></div>
-          <div id="q-exposed-log" class="hidden rounded-2xl bg-rose-950/35 border border-rose-500/40 p-3.5 space-y-1.5">
-            <div class="text-xs font-bold text-rose-300">👁️ Exposed Votes</div>
+          <div id="q-exposed-log" class="hidden rounded-2xl bg-emerald-950/35 border border-emerald-500/40 p-3.5 space-y-1.5">
+            <div class="text-xs font-bold text-emerald-300">👁️ Exposed Votes</div>
             <div id="q-exposed-list" class="space-y-1 text-xs text-zinc-200"></div>
           </div>
         </div>
 
-        <!-- Host Action Buttons -->
+        <!-- Host Actions -->
         <div id="q-host-actions" class="hidden pt-1 space-y-2">
           <button type="button" id="btn-force-reveal" onclick="forceRevealPoll()" class="w-full rounded-2xl bg-amber-500 hover:bg-amber-400 py-3 text-sm font-extrabold text-zinc-950 transition">
             Reveal Votes Now
           </button>
-          <button type="button" id="btn-next-question" onclick="nextQuestion()" class="hidden w-full rounded-2xl bg-gradient-to-r from-fuchsia-600 to-pink-600 hover:from-fuchsia-500 hover:to-pink-500 py-3.5 text-sm font-extrabold text-white transition">
+          <button type="button" id="btn-next-question" onclick="nextQuestion()" class="hidden w-full rounded-2xl bg-gradient-to-r from-indigo-600 to-fuchsia-600 hover:from-indigo-500 hover:to-fuchsia-500 py-3.5 text-sm font-extrabold text-white transition">
             Next Question →
           </button>
         </div>
@@ -507,10 +597,8 @@
           <p class="text-xs text-zinc-400">Who survived the night unscathed?</p>
         </div>
 
-        <!-- Superlative Awards Grid -->
         <div id="final-awards-grid" class="grid grid-cols-1 sm:grid-cols-2 gap-2.5 text-left"></div>
 
-        <!-- Most Voted Summary -->
         <div class="rounded-2xl bg-zinc-950/70 border border-zinc-800 p-4 text-left space-y-2">
           <div class="text-xs font-bold text-zinc-300 uppercase tracking-wider">Total Votes Received</div>
           <div id="final-tally-list" class="space-y-1.5 text-xs"></div>
@@ -520,7 +608,7 @@
           <button type="button" onclick="copyFinalReceipt()" class="rounded-2xl bg-zinc-800 hover:bg-zinc-700 border border-zinc-600 py-3 text-xs font-bold text-white transition">
             Copy Results Summary
           </button>
-          <button type="button" onclick="playAgain()" class="rounded-2xl bg-gradient-to-r from-fuchsia-600 to-pink-600 hover:from-fuchsia-500 hover:to-pink-500 py-3 text-xs font-extrabold text-white transition">
+          <button type="button" onclick="playAgain()" class="rounded-2xl bg-gradient-to-r from-indigo-600 to-fuchsia-600 hover:from-indigo-500 hover:to-fuchsia-500 py-3 text-xs font-extrabold text-white transition">
             Play Again
           </button>
         </div>
@@ -600,7 +688,6 @@
     function buildFullQuestionBank() {
       const bank = [];
 
-      // Helper to deterministically expand a category to an exact target count
       const stdSubjects = ["most likely to", "the first to", "most known to", "secretly proud to", "guaranteed to"];
       const stdActions = [
         "forget why they walked into a room", "show up overdressed to a casual hangout", "start a podcast nobody asked for",
@@ -624,22 +711,16 @@
         "while running late", "in front of strangers", "at midnight"
       ];
 
-      // 4,000 Standard
       CURATED_STANDARD.forEach((t) => bank.push({ text: t, spicy: false, breaker: false }));
       outerStd: for (let s = 0; s < stdSubjects.length; s++) {
         for (let a = 0; a < stdActions.length; a++) {
           for (let w = 0; w < stdTwists.length; w++) {
             if (bank.length >= 4000) break outerStd;
-            bank.push({
-              text: `Who is ${stdSubjects[s]} ${stdActions[a]} ${stdTwists[w]}?`,
-              spicy: false,
-              breaker: false
-            });
+            bank.push({ text: `Who is ${stdSubjects[s]} ${stdActions[a]} ${stdTwists[w]}?`, spicy: false, breaker: false });
           }
         }
       }
 
-      // 500 Spicy
       const spcOpeners = ["Who is most likely to", "Who definitely would", "Who secretly wants to", "Who is the first to", "Who has already"];
       const spcActions = [
         "send a risky text after midnight", "slide into a celebrity's DMs", "hook up with someone from the group's rival circle",
@@ -658,17 +739,12 @@
         for (let a = 0; a < spcActions.length; a++) {
           for (let e = 0; e < spcEndings.length; e++) {
             if (spcCount >= 500) break outerSpc;
-            bank.push({
-              text: `${spcOpeners[o]} ${spcActions[a]} ${spcEndings[e]}?`,
-              spicy: true,
-              breaker: false
-            });
+            bank.push({ text: `${spcOpeners[o]} ${spcActions[a]} ${spcEndings[e]}?`, spicy: true, breaker: false });
             spcCount++;
           }
         }
       }
 
-      // 500 Friendship Breaker
       const brkOpeners = ["Who in this group would", "Who is secretly most likely to", "If forced to choose, who would", "Be honest: who would", "Who is the first person here to"];
       const brkActions = [
         "talk behind someone's back the second they leave", "leak a group secret to an outsider", "throw a friend under the bus to save themselves",
@@ -687,11 +763,7 @@
         for (let a = 0; a < brkActions.length; a++) {
           for (let e = 0; e < brkEndings.length; e++) {
             if (brkCount >= 500) break outerBrk;
-            bank.push({
-              text: `${brkOpeners[o]} ${brkActions[a]} ${brkEndings[e]}?`,
-              spicy: false,
-              breaker: true
-            });
+            bank.push({ text: `${brkOpeners[o]} ${brkActions[a]} ${brkEndings[e]}?`, spicy: false, breaker: true });
             brkCount++;
           }
         }
@@ -703,12 +775,70 @@
     const FULL_QUESTIONS = buildFullQuestionBank();
 
     /* =================================================================
-       2. LOCAL STORAGE + BROADCASTCHANNEL ROOM STORE
-          (Zero-backend multi-tab & pass-and-play sync for GitHub Pages)
+       2. URL PARSING, ROOM NORMALIZATION & HYBRID SYNC ENGINE
+          (localStorage + BroadcastChannel + Optional Firebase RTDB REST)
        ================================================================= */
     const ROOM_PREFIX = "aaron_quiz_room_";
     const HISTORY_KEY = "aaron_quiz_played_ids_v1";
-    const channel = (typeof BroadcastChannel !== "undefined") ? new BroadcastChannel("aaron_group_quiz_sync") : null;
+    const FIREBASE_KEY = "aaron_quiz_firebase_url_v1";
+    const channel = (typeof BroadcastChannel !== "undefined") ? new BroadcastChannel("aarons_group_quiz") : null;
+
+    function normalizeCode(code) {
+      return String(code || "").trim().toUpperCase().replace(/[^A-Z0-9_-]/g, "");
+    }
+
+    function normalizeFirebaseUrl(url) {
+      const cleaned = String(url || "").trim().replace(/\/+$/, "");
+      if (!cleaned) return "";
+      if (!/^https:\/\/[a-z0-9.-]+/i.test(cleaned)) return "";
+      return cleaned;
+    }
+
+    function getSavedFirebaseUrl() {
+      try { return normalizeFirebaseUrl(localStorage.getItem(FIREBASE_KEY) || ""); }
+      catch (_) { return ""; }
+    }
+
+    function getRoomParamsFromUrl() {
+      const params = new URLSearchParams(window.location.search);
+      let code = params.get("room");
+      let syncUrl = params.get("sync");
+
+      if (!code && window.location.hash) {
+        const hashMatch = window.location.hash.match(/room=([A-Z0-9_-]+)/i);
+        if (hashMatch) code = hashMatch[1];
+      }
+      if (!syncUrl && window.location.hash) {
+        const syncMatch = window.location.hash.match(/sync=([^&]+)/i);
+        if (syncMatch) {
+          try { syncUrl = decodeURIComponent(syncMatch[1]); } catch (_) {}
+        }
+      }
+      return {
+        code: normalizeCode(code),
+        syncUrl: normalizeFirebaseUrl(syncUrl)
+      };
+    }
+
+    function buildShareUrl(code) {
+      const url = new URL(window.location.href);
+      url.hash = "";
+      url.searchParams.set("room", normalizeCode(code));
+      const fb = getSavedFirebaseUrl();
+      if (fb) url.searchParams.set("sync", fb);
+      else url.searchParams.delete("sync");
+      return url.toString();
+    }
+
+    function updateUrlRoomParam(code) {
+      try {
+        const url = new URL(window.location.href);
+        url.searchParams.set("room", normalizeCode(code));
+        const fb = getSavedFirebaseUrl();
+        if (fb) url.searchParams.set("sync", fb);
+        window.history.replaceState({}, "", url.toString());
+      } catch (_) {}
+    }
 
     function setByPath(obj, path, value) {
       const parts = path.split(".");
@@ -721,33 +851,83 @@
       cur[parts[parts.length - 1]] = value;
     }
 
+    let cloudPollTimer = null;
+
     const store = {
-      get(code) {
+      getLocal(code) {
+        const norm = normalizeCode(code);
+        if (!norm) return null;
         try {
-          const raw = localStorage.getItem(ROOM_PREFIX + code);
+          const raw = localStorage.getItem(ROOM_PREFIX + norm);
           return raw ? JSON.parse(raw) : null;
         } catch (_) { return null; }
       },
-      save(code, data) {
-        try {
-          localStorage.setItem(ROOM_PREFIX + code, JSON.stringify(data));
-          if (channel) channel.postMessage({ code, data });
-        } catch (_) {}
+      async get(code) {
+        const norm = normalizeCode(code);
+        if (!norm) return null;
+        const fb = getSavedFirebaseUrl();
+        if (fb) {
+          try {
+            const res = await fetch(`${fb}/rooms/${norm}.json`);
+            if (res.ok) {
+              const data = await res.json();
+              if (data) {
+                try { localStorage.setItem(ROOM_PREFIX + norm, JSON.stringify(data)); } catch (_) {}
+                return data;
+              }
+            }
+          } catch (_) {}
+        }
+        return this.getLocal(norm);
       },
-      update(code, patch) {
-        const cur = this.get(code);
+      async save(code, data) {
+        const norm = normalizeCode(code);
+        data.updatedAt = Date.now();
+        try {
+          localStorage.setItem(ROOM_PREFIX + norm, JSON.stringify(data));
+          if (channel) channel.postMessage({ code: norm, data });
+        } catch (_) {}
+        const fb = getSavedFirebaseUrl();
+        if (fb) {
+          try {
+            await fetch(`${fb}/rooms/${norm}.json`, {
+              method: "PUT",
+              headers: { "Content-Type": "application/json" },
+              body: JSON.stringify(data)
+            });
+          } catch (_) {}
+        }
+      },
+      async update(code, patch) {
+        const norm = normalizeCode(code);
+        const cur = (await this.get(norm)) || room;
         if (!cur) return null;
         Object.entries(patch).forEach(([path, val]) => setByPath(cur, path, val));
-        this.save(code, cur);
         room = cur;
+        await this.save(norm, cur);
         renderCurrentState();
         return cur;
       }
     };
 
+    function startCloudPolling() {
+      if (cloudPollTimer) { clearInterval(cloudPollTimer); cloudPollTimer = null; }
+      const fb = getSavedFirebaseUrl();
+      if (!fb || !roomCode) return;
+      cloudPollTimer = setInterval(async () => {
+        if (!roomCode) return;
+        const latest = await store.get(roomCode);
+        if (latest && (!room || latest.updatedAt !== room.updatedAt)) {
+          room = latest;
+          handleIncomingReaction();
+          renderCurrentState();
+        }
+      }, 2000);
+    }
+
     if (channel) {
       channel.onmessage = (ev) => {
-        if (ev.data && ev.data.code === roomCode) {
+        if (ev.data && normalizeCode(ev.data.code) === roomCode) {
           room = ev.data.data;
           handleIncomingReaction();
           renderCurrentState();
@@ -766,13 +946,15 @@
     });
 
     /* =================================================================
-       3. APP STATE & HELPERS
+       3. APP STATE & UI HELPERS
        ================================================================= */
     const $ = (id) => document.getElementById(id);
     let roomCode = null;
     let room = null;
-    let playerId = null; // Who this tab controls (can switch in pass-and-play)
+    let playerId = null;
     let isHost = false;
+    let prefilledRoomCode = null;
+    let missingRoomCode = null;
     let setupModes = { spicy: "off", breaker: "off" };
     let setupModifiers = { exposedMode: "off", pacing: "mixed" };
     let friendTags = [];
@@ -798,11 +980,79 @@
       el.textContent = msg;
       el.classList.remove("hidden");
       clearTimeout(toast._t);
-      toast._t = setTimeout(() => el.classList.add("hidden"), 2600);
+      toast._t = setTimeout(() => el.classList.add("hidden"), 2800);
+    }
+
+    function escapeHtml(str) {
+      return String(str).replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+    }
+
+    function updateSyncIndicators() {
+      const fb = getSavedFirebaseUrl();
+      const isLive = !!fb;
+      $("sync-status-dot").innerHTML = isLive
+        ? `<span class="h-2 w-2 rounded-full bg-emerald-400"></span><span>Live Sync</span>`
+        : `<span class="h-2 w-2 rounded-full bg-amber-400"></span><span>Local</span>`;
+      $("header-sync-subtitle").textContent = isLive ? "Live Multi-Phone Sync Active" : "Pass-and-Play / Local Sync";
+
+      const badge = $("cloud-sync-badge");
+      if (badge) {
+        badge.textContent = isLive ? "LIVE" : "OFF";
+        badge.className = isLive
+          ? "rounded-full bg-emerald-500/20 border border-emerald-400/50 px-2 py-0.5 text-[10px] font-bold text-emerald-300"
+          : "rounded-full bg-zinc-900 border border-zinc-700 px-2 py-0.5 text-[10px] font-bold text-zinc-400";
+      }
+      const statusText = $("firebase-status-text");
+      if (statusText) {
+        statusText.textContent = isLive ? `Connected: ${fb}` : "Currently using local browser sync only.";
+        statusText.className = isLive ? "text-emerald-300 truncate max-w-[240px]" : "text-zinc-400";
+      }
+      const input = $("firebase-url-input");
+      if (input && isLive && !input.value) input.value = fb;
+
+      const lobbyBadge = $("lobby-sync-badge");
+      if (lobbyBadge) {
+        lobbyBadge.textContent = isLive ? "🌐 Live Multi-Phone Sync" : "Pass-and-Play / Local";
+        lobbyBadge.className = isLive
+          ? "rounded-full bg-emerald-500/15 border border-emerald-500/40 px-2.5 py-1 text-[10px] font-bold text-emerald-300"
+          : "rounded-full bg-amber-500/15 border border-amber-500/40 px-2.5 py-1 text-[10px] font-bold text-amber-300";
+      }
+      const hint = $("lobby-invite-hint");
+      if (hint) {
+        hint.textContent = isLive ? "Works on friends' phones!" : "Same browser / pass-and-play";
+      }
+    }
+
+    function saveCloudSyncUrl() {
+      const val = normalizeFirebaseUrl($("firebase-url-input").value);
+      if (!val) {
+        toast("Please enter a valid https:// Firebase Realtime DB URL.");
+        return;
+      }
+      try { localStorage.setItem(FIREBASE_KEY, val); } catch (_) {}
+      updateSyncIndicators();
+      if (roomCode) {
+        updateUrlRoomParam(roomCode);
+        $("lobby-share-url").value = buildShareUrl(roomCode);
+        startCloudPolling();
+      }
+      toast("Live Multi-Phone Sync enabled!");
+    }
+
+    function clearCloudSyncUrl() {
+      try { localStorage.removeItem(FIREBASE_KEY); } catch (_) {}
+      $("firebase-url-input").value = "";
+      if (cloudPollTimer) { clearInterval(cloudPollTimer); cloudPollTimer = null; }
+      updateSyncIndicators();
+      if (roomCode) {
+        updateUrlRoomParam(roomCode);
+        $("lobby-share-url").value = buildShareUrl(roomCode);
+      }
+      toast("Switched back to local browser sync.");
     }
 
     function showScreen(name) {
-      ["home", "host", "join", "lobby", "mode-vote", "question", "final"].forEach((s) => {
+      ["home", "missing-room", "host", "join", "lobby", "mode-vote", "question", "final"].forEach((s) => {
         const el = $(`screen-${s}`);
         if (el) el.classList.toggle("hidden", s !== name);
       });
@@ -812,6 +1062,25 @@
 
       const showReactions = room && room.modifiers && room.modifiers.reactions && ["lobby", "mode-vote", "question"].includes(name);
       $("reaction-bar").classList.toggle("hidden", !showReactions);
+    }
+
+    function openHostSetup() {
+      updateSyncIndicators();
+      showScreen("host");
+    }
+
+    function clearPrefilledRoomCode() {
+      prefilledRoomCode = null;
+      $("prefilled-code-banner").classList.add("hidden");
+    }
+
+    function createMissingRoomHere() {
+      prefilledRoomCode = missingRoomCode;
+      if (prefilledRoomCode) {
+        $("prefilled-code-label").textContent = prefilledRoomCode;
+        $("prefilled-code-banner").classList.remove("hidden");
+      }
+      openHostSetup();
     }
 
     function confirmLeaveToHome() {
@@ -908,7 +1177,7 @@
       document.querySelectorAll(`.mode-seg-btn[data-mode="${mode}"]`).forEach((btn) => {
         const active = btn.dataset.val === val;
         const activeStyle = mode === "spicy"
-          ? "bg-rose-600 border-rose-400 text-white"
+          ? "bg-pink-600 border-pink-400 text-white"
           : "bg-orange-600 border-orange-400 text-white";
         btn.className = active
           ? `mode-seg-btn rounded-xl py-2 text-xs font-bold border transition ${activeStyle}`
@@ -965,14 +1234,10 @@
       `).join("");
     }
 
-    function escapeHtml(str) {
-      return String(str).replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
-    }
-
     /* =================================================================
-       7. ROOM CREATION & JOINING
+       7. ROOM CREATION, JOINING & SHAREABLE INVITE LINK
        ================================================================= */
-    function createRoom() {
+    async function createRoom() {
       const hostName = $("host-name-input").value.trim();
       const err = $("host-error");
       if (!hostName) {
@@ -982,7 +1247,8 @@
       }
       err.classList.add("hidden");
 
-      roomCode = genCode();
+      roomCode = prefilledRoomCode ? normalizeCode(prefilledRoomCode) : genCode();
+      clearPrefilledRoomCode();
       playerId = uid("host");
       isHost = true;
 
@@ -995,7 +1261,7 @@
       room = {
         code: roomCode,
         hostId: playerId,
-        status: "lobby", // "lobby" | "mode_vote" | "question" | "reveal" | "finished"
+        status: "lobby",
         rounds,
         current: 0,
         setupModes: { ...setupModes },
@@ -1014,15 +1280,18 @@
         sideBets: {},
         tokens: {},
         exposedRounds: {},
-        lastReaction: null
+        lastReaction: null,
+        updatedAt: Date.now()
       };
 
-      store.save(roomCode, room);
+      updateUrlRoomParam(roomCode);
+      await store.save(roomCode, room);
+      startCloudPolling();
       renderCurrentState();
     }
 
-    function joinRoom() {
-      const code = $("join-code-input").value.trim().toUpperCase();
+    async function joinRoom() {
+      const code = normalizeCode($("join-code-input").value);
       const name = $("join-name-input").value.trim();
       const err = $("join-error");
       if (!code || !name) {
@@ -1030,40 +1299,73 @@
         err.classList.remove("hidden");
         return;
       }
-      const existing = store.get(code);
+      err.classList.add("hidden");
+      $("btn-join-submit").textContent = "Joining...";
+
+      const existing = await store.get(code);
+      $("btn-join-submit").textContent = "Enter Lobby";
+
       if (!existing) {
-        err.textContent = "Room not found in this browser. Make sure the host tab is open.";
-        err.classList.remove("hidden");
+        missingRoomCode = code;
+        $("missing-room-code").textContent = code;
+        $("btn-create-missing-room").textContent = `Create Room ${code} Here`;
+        showScreen("missing-room");
         return;
       }
-      err.classList.add("hidden");
 
       roomCode = code;
       playerId = uid("p");
       isHost = false;
       room = existing;
-      store.update(roomCode, { [`players.${playerId}`]: { name, isHost: false } });
+      updateUrlRoomParam(roomCode);
+      await store.update(roomCode, { [`players.${playerId}`]: { name, isHost: false } });
+      startCloudPolling();
     }
 
-    function copyRoomInvite() {
-      const text = `Join Aaron's Group Quiz! Room code: ${roomCode}`;
-      try {
-        const ta = document.createElement("textarea");
-        ta.value = text;
-        document.body.appendChild(ta);
-        ta.select();
-        document.execCommand("copy");
-        document.body.removeChild(ta);
-        toast(`Copied room code ${roomCode}!`);
-      } catch (_) {
-        toast(`Room code: ${roomCode}`);
+    async function copyInviteLink() {
+      if (!roomCode) return;
+      const shareUrl = buildShareUrl(roomCode);
+      const btn = $("btn-copy-invite");
+      let copied = false;
+
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        try {
+          await navigator.clipboard.writeText(shareUrl);
+          copied = true;
+        } catch (_) {}
+      }
+      if (!copied) {
+        try {
+          const ta = document.createElement("textarea");
+          ta.value = shareUrl;
+          ta.style.position = "fixed";
+          ta.style.opacity = "0";
+          document.body.appendChild(ta);
+          ta.select();
+          copied = document.execCommand("copy");
+          document.body.removeChild(ta);
+        } catch (_) {}
+      }
+      if (copied) {
+        const orig = btn.textContent;
+        btn.textContent = "Copied!";
+        btn.classList.replace("bg-indigo-500", "bg-emerald-500");
+        toast("Invite link copied!");
+        setTimeout(() => {
+          btn.textContent = orig;
+          btn.classList.replace("bg-emerald-500", "bg-indigo-500");
+        }, 1800);
+      } else {
+        const inp = $("lobby-share-url");
+        if (inp) { inp.select(); }
+        toast("Select and copy the invite link above.");
       }
     }
 
     /* =================================================================
        8. CUSTOM QUESTION INJECTION (Lobby)
        ================================================================= */
-    function submitCustomQuestion() {
+    async function submitCustomQuestion() {
       if (!room || !room.modifiers.customQuestions) return;
       const inp = $("custom-q-input");
       const text = inp.value.trim();
@@ -1075,7 +1377,7 @@
       }
       const nextList = [...(room.customQuestions || []), { text, spicy: false, breaker: false, custom: true }];
       inp.value = "";
-      store.update(roomCode, {
+      await store.update(roomCode, {
         customQuestions: nextList,
         [`customCounts.${playerId}`]: myCount + 1
       });
@@ -1129,29 +1431,29 @@
     /* =================================================================
        10. START QUIZ & GROUP MODE VOTE (>50% MAJORITY)
        ================================================================= */
-    function startQuiz() {
+    async function startQuiz() {
       if (!isHost || !room) return;
       const needSpicyVote = room.setupModes.spicy === "vote";
       const needBreakerVote = room.setupModes.breaker === "vote";
 
       if (needSpicyVote || needBreakerVote) {
-        store.update(roomCode, {
+        await store.update(roomCode, {
           status: "mode_vote",
           modeVoteRevealed: false,
           modeVotes: { spicy: {}, breaker: {} }
         });
       } else {
-        launchQuestions();
+        await launchQuestions();
       }
     }
 
-    function submitModeVote(modeKey, choice) {
+    async function submitModeVote(modeKey, choice) {
       if (!room || room.modeVoteRevealed) return;
-      store.update(roomCode, { [`modeVotes.${modeKey}.${playerId}`]: choice });
       playStinger("tick");
+      await store.update(roomCode, { [`modeVotes.${modeKey}.${playerId}`]: choice });
     }
 
-    function forceRevealModeVote() {
+    async function forceRevealModeVote() {
       if (!isHost || !room) return;
       const totalPlayers = Object.keys(room.players || {}).length;
       const nextActive = { ...room.activeModes };
@@ -1161,24 +1463,23 @@
           const votes = Object.values((room.modeVotes && room.modeVotes[m]) || {});
           const yesVotes = votes.filter((v) => v === "yes").length;
           const totalVotes = votes.length || totalPlayers;
-          // Strictly >50% majority
           nextActive[m] = yesVotes > totalVotes / 2;
         }
       });
 
       playStinger("drumroll");
-      store.update(roomCode, {
+      await store.update(roomCode, {
         activeModes: nextActive,
         modeVoteRevealed: true
       });
     }
 
-    function beginQuizAfterModeVote() {
+    async function beginQuizAfterModeVote() {
       if (!isHost || !room) return;
-      launchQuestions();
+      await launchQuestions();
     }
 
-    function launchQuestions() {
+    async function launchQuestions() {
       const qList = pickQuestions(
         room.rounds,
         !!room.activeModes.spicy,
@@ -1187,7 +1488,6 @@
         room.customQuestions
       );
 
-      // Pre-mark random exposed rounds if exposedMode === "random"
       const exposedRounds = {};
       if (room.modifiers.exposedMode === "random") {
         qList.forEach((_, idx) => {
@@ -1195,7 +1495,7 @@
         });
       }
 
-      store.update(roomCode, {
+      await store.update(roomCode, {
         status: "question",
         current: 0,
         qList,
@@ -1218,18 +1518,14 @@
       if (!room || !room.modifiers) return { exposed: false, byName: null, mode: "off" };
       const mode = room.modifiers.exposedMode || "off";
       if (mode === "every") return { exposed: true, byName: null, mode };
-      if (mode === "cards") {
-        const entry = room.exposedRounds && room.exposedRounds[`q${qIndex}`];
-        return { exposed: !!entry, byName: entry ? entry.byName : null, mode };
-      }
-      if (mode === "random") {
+      if (mode === "cards" || mode === "random") {
         const entry = room.exposedRounds && room.exposedRounds[`q${qIndex}`];
         return { exposed: !!entry, byName: entry ? entry.byName : null, mode };
       }
       return { exposed: false, byName: null, mode };
     }
 
-    function playExposeCard() {
+    async function playExposeCard() {
       if (!room || !room.modifiers || room.modifiers.exposedMode !== "cards") return;
       const roundKey = `q${room.current}`;
       const existingExpose = room.exposedRounds && room.exposedRounds[roundKey];
@@ -1244,7 +1540,7 @@
       }
       const myName = (room.players && room.players[playerId] && room.players[playerId].name) || "Someone";
       playStinger("bassdrop");
-      store.update(roomCode, {
+      await store.update(roomCode, {
         [`tokens.${playerId}.exposeUsed`]: true,
         [`tokens.${playerId}.exposeRound`]: room.current,
         [`exposedRounds.${roundKey}`]: { by: playerId, byName: myName, at: Date.now() }
@@ -1252,29 +1548,29 @@
       toast("👁️ EXPOSE CARD played! Votes will be revealed.");
     }
 
-    function activateToken(kind) {
+    async function activateToken(kind) {
       if (!room || !room.modifiers) return;
-      if (kind === "expose") { playExposeCard(); return; }
+      if (kind === "expose") { await playExposeCard(); return; }
       if (!room.modifiers.tokens) return;
       const usedKey = kind === "double" ? "doubleUsed" : "shieldUsed";
       const myTokens = (room.tokens && room.tokens[playerId]) || {};
       if (myTokens[usedKey]) { toast(`Already used your ${kind} token!`); return; }
-      store.update(roomCode, {
+      await store.update(roomCode, {
         [`tokens.${playerId}.${usedKey}`]: true,
         [`tokens.${playerId}.${kind}Round`]: room.current
       });
       toast(kind === "double" ? "🔥 Double Vote armed for this round!" : "🛡️ Shield armed! Runner-up takes the hit.");
     }
 
-    function submitVote(targetName) {
+    async function submitVote(targetName) {
       if (!room || room.status !== "question") return;
       playStinger("tick");
-      store.update(roomCode, { [`answers.q${room.current}.${playerId}`]: targetName });
+      await store.update(roomCode, { [`answers.q${room.current}.${playerId}`]: targetName });
     }
 
-    function submitSideBet(targetName) {
+    async function submitSideBet(targetName) {
       if (!room || !room.modifiers.sideBet) return;
-      store.update(roomCode, { [`sideBets.q${room.current}.${playerId}`]: targetName });
+      await store.update(roomCode, { [`sideBets.q${room.current}.${playerId}`]: targetName });
       toast(`Side bet placed on ${targetName}!`);
     }
 
@@ -1292,7 +1588,6 @@
       });
       let rows = Object.entries(counts).sort((a, b) => b[1] - a[1]);
 
-      // Apply Shield token if the top-voted player armed Shield this round
       if (rows.length >= 2) {
         const topName = rows[0][0];
         const shieldedEntry = Object.entries(room.players || {}).find(([pid, p]) => {
@@ -1308,12 +1603,11 @@
       return rows;
     }
 
-    function forceRevealPoll() {
+    async function forceRevealPoll() {
       if (!isHost || !room) return;
       playStinger("drumroll");
-      store.update(roomCode, { status: "reveal" });
+      await store.update(roomCode, { status: "reveal" });
 
-      // Trigger "Defend Yourself" 30s countdown modal on landslide votes
       if (room.modifiers.defendTimer) {
         const rows = tally(room.current);
         const total = rows.reduce((s, r) => s + r[1], 0);
@@ -1323,13 +1617,13 @@
       }
     }
 
-    function nextQuestion() {
+    async function nextQuestion() {
       if (!isHost || !room) return;
       closeDefendTimer();
       if (room.current + 1 >= room.qList.length) {
-        store.update(roomCode, { status: "finished" });
+        await store.update(roomCode, { status: "finished" });
       } else {
-        store.update(roomCode, { status: "question", current: room.current + 1 });
+        await store.update(roomCode, { status: "question", current: room.current + 1 });
       }
     }
 
@@ -1355,12 +1649,12 @@
       $("defend-timer-modal").classList.add("hidden");
     }
 
-    function sendReaction(emoji) {
+    async function sendReaction(emoji) {
       if (!room || !room.modifiers.reactions) return;
       spawnFloatingEmoji(emoji);
       const id = `${Date.now()}_${Math.random().toString(36).slice(2, 6)}`;
       lastReactionId = id;
-      store.update(roomCode, { lastReaction: { id, emoji } });
+      await store.update(roomCode, { lastReaction: { id, emoji } });
     }
 
     function handleIncomingReaction() {
@@ -1431,27 +1725,31 @@
       return { awards, received };
     }
 
-    function copyFinalReceipt() {
+    async function copyFinalReceipt() {
       const { awards } = computeSuperlatives();
       const lines = ["Aaron's Group Quiz — Results"];
       awards.forEach((a) => lines.push(`${a.emoji} ${a.title}: ${a.name} (${a.sub})`));
       const text = lines.join("\n");
       try {
-        const ta = document.createElement("textarea");
-        ta.value = text;
-        document.body.appendChild(ta);
-        ta.select();
-        document.execCommand("copy");
-        document.body.removeChild(ta);
+        if (navigator.clipboard && navigator.clipboard.writeText) {
+          await navigator.clipboard.writeText(text);
+        } else {
+          const ta = document.createElement("textarea");
+          ta.value = text;
+          document.body.appendChild(ta);
+          ta.select();
+          document.execCommand("copy");
+          document.body.removeChild(ta);
+        }
         toast("Results copied to clipboard!");
       } catch (_) {
         toast("Could not copy results.");
       }
     }
 
-    function playAgain() {
-      if (!isHost || !room) { showScreen("host"); return; }
-      store.update(roomCode, {
+    async function playAgain() {
+      if (!isHost || !room) { openHostSetup(); return; }
+      await store.update(roomCode, {
         status: "lobby",
         current: 0,
         answers: {},
@@ -1468,10 +1766,13 @@
        ================================================================= */
     function renderCurrentState() {
       if (!room) return;
+      updateSyncIndicators();
 
       if (room.status === "lobby") {
         showScreen("lobby");
         $("lobby-room-code").textContent = room.code;
+        $("lobby-share-url").value = buildShareUrl(room.code);
+
         const players = Object.values(room.players || {});
         $("lobby-player-count").textContent = players.length;
         $("lobby-player-list").innerHTML = players.map((p) => `
@@ -1481,11 +1782,11 @@
         `).join("");
 
         const badges = [];
-        if (room.setupModes.spicy === "on") badges.push(`<span class="rounded-full bg-rose-500/20 border border-rose-500/40 px-2.5 py-0.5 text-[11px] font-bold text-rose-300">🌶️ Spicy ON</span>`);
-        if (room.setupModes.spicy === "vote") badges.push(`<span class="rounded-full bg-rose-500/15 border border-rose-500/40 px-2.5 py-0.5 text-[11px] font-bold text-rose-200">🌶️ Spicy VOTE</span>`);
+        if (room.setupModes.spicy === "on") badges.push(`<span class="rounded-full bg-pink-500/20 border border-pink-500/40 px-2.5 py-0.5 text-[11px] font-bold text-pink-300">🌶️ Spicy ON</span>`);
+        if (room.setupModes.spicy === "vote") badges.push(`<span class="rounded-full bg-pink-500/15 border border-pink-500/40 px-2.5 py-0.5 text-[11px] font-bold text-pink-200">🌶️ Spicy VOTE</span>`);
         if (room.setupModes.breaker === "on") badges.push(`<span class="rounded-full bg-orange-500/20 border border-orange-500/40 px-2.5 py-0.5 text-[11px] font-bold text-orange-300">💔 Friendship Breaker ON</span>`);
         if (room.setupModes.breaker === "vote") badges.push(`<span class="rounded-full bg-orange-500/15 border border-orange-500/40 px-2.5 py-0.5 text-[11px] font-bold text-orange-200">💔 Breaker VOTE</span>`);
-        if (room.modifiers.exposedMode === "cards") badges.push(`<span class="rounded-full bg-fuchsia-500/20 border border-fuchsia-500/40 px-2.5 py-0.5 text-[11px] font-bold text-fuchsia-200">👁️ 1 Expose Card Each</span>`);
+        if (room.modifiers.exposedMode === "cards") badges.push(`<span class="rounded-full bg-emerald-500/20 border border-emerald-500/40 px-2.5 py-0.5 text-[11px] font-bold text-emerald-300">👁️ 1 Expose Card Each</span>`);
         $("lobby-mode-badges").innerHTML = badges.join("");
 
         $("lobby-custom-q-panel").classList.toggle("hidden", !room.modifiers.customQuestions);
@@ -1514,9 +1815,9 @@
           const passed = yesCount > (vals.length || totalPlayers) / 2;
 
           return `
-            <div class="rounded-2xl ${isSpicy ? "bg-rose-950/30 border-rose-500/40" : "bg-orange-950/30 border-orange-500/40"} border p-4 space-y-3">
+            <div class="rounded-2xl ${isSpicy ? "bg-pink-950/30 border-pink-500/40" : "bg-orange-950/30 border-orange-500/40"} border p-4 space-y-3">
               <div>
-                <div class="font-bold text-sm ${isSpicy ? "text-rose-300" : "text-orange-300"}">${label}</div>
+                <div class="font-bold text-sm ${isSpicy ? "text-pink-300" : "text-orange-300"}">${label}</div>
                 <div class="text-xs text-zinc-400">${desc}</div>
               </div>
               ${room.modeVoteRevealed ? `
@@ -1554,21 +1855,18 @@
         $("q-progress-bar").style.width = `${((room.current + 1) / room.qList.length) * 100}%`;
         $("q-text").textContent = q.text;
 
-        // Play bass drop on Friendship Breaker question entry
         const sfxKey = `${room.code}_${room.current}_${room.status}`;
         if (q.breaker && room.status === "question" && lastSfxKey !== sfxKey) {
           lastSfxKey = sfxKey;
           playStinger("bassdrop");
         }
 
-        // Category badges
         const badges = [];
-        if (q.spicy) badges.push(`<span class="rounded-full bg-rose-500/20 border border-rose-500/50 px-2.5 py-0.5 text-[11px] font-bold text-rose-300">🌶️ Spicy</span>`);
+        if (q.spicy) badges.push(`<span class="rounded-full bg-pink-500/20 border border-pink-500/50 px-2.5 py-0.5 text-[11px] font-bold text-pink-300">🌶️ Spicy</span>`);
         if (q.breaker) badges.push(`<span class="rounded-full bg-orange-500/20 border border-orange-500/50 px-2.5 py-0.5 text-[11px] font-bold text-orange-300">💔 Friendship Breaker</span>`);
         if (q.custom) badges.push(`<span class="rounded-full bg-indigo-500/20 border border-indigo-500/50 px-2.5 py-0.5 text-[11px] font-bold text-indigo-200">✍️ Custom</span>`);
         $("q-badges").innerHTML = badges.join("");
 
-        // Expose Card UI ("1 Card Each" mode)
         const exposeContainer = $("expose-card-container");
         const exposeInfo = getRoundExposeInfo(room.current);
         if (room.modifiers.exposedMode === "cards") {
@@ -1577,9 +1875,9 @@
           exposeContainer.classList.remove("hidden");
           if (exposeInfo.exposed) {
             exposeContainer.innerHTML = `
-              <div class="flex items-center justify-between gap-2 rounded-2xl bg-rose-950/70 border border-rose-500/60 px-4 py-2.5 text-xs">
-                <span class="font-bold text-rose-200">👁️ EXPOSED by ${escapeHtml(exposeInfo.byName)}</span>
-                <span class="text-[11px] font-mono text-rose-300/90">Locked · ${remaining} left</span>
+              <div class="flex items-center justify-between gap-2 rounded-2xl bg-emerald-950/70 border border-emerald-500/60 px-4 py-2.5 text-xs">
+                <span class="font-bold text-emerald-200">👁️ EXPOSED by ${escapeHtml(exposeInfo.byName)}</span>
+                <span class="text-[11px] font-mono text-emerald-300/90">Locked · ${remaining} left</span>
               </div>`;
           } else if (myTokens.exposeUsed) {
             exposeContainer.innerHTML = `
@@ -1589,7 +1887,7 @@
               </div>`;
           } else {
             exposeContainer.innerHTML = `
-              <button type="button" onclick="playExposeCard()" class="w-full flex items-center justify-between gap-2 rounded-2xl bg-gradient-to-r from-rose-600/90 to-fuchsia-600/90 hover:from-rose-500 hover:to-fuchsia-500 border border-rose-400/60 px-4 py-2.5 text-xs font-bold text-white shadow-lg transition active:scale-[0.99]">
+              <button type="button" onclick="playExposeCard()" class="w-full flex items-center justify-between gap-2 rounded-2xl bg-gradient-to-r from-emerald-600/90 to-teal-600/90 hover:from-emerald-500 hover:to-teal-500 border border-emerald-400/60 px-4 py-2.5 text-xs font-bold text-white shadow-lg transition active:scale-[0.99]">
                 <span>👁️ Play Expose Card (Reveal Who Voted Whom)</span>
                 <span class="rounded-full bg-black/30 px-2 py-0.5 text-[10px] font-mono">${remaining} left</span>
               </button>`;
@@ -1598,7 +1896,6 @@
           exposeContainer.classList.add("hidden");
         }
 
-        // Pass-and-play active voter bar
         const playerEntries = Object.entries(room.players || {});
         const ans = answersFor(room.current);
         $("pass-play-voter-bar").classList.toggle("hidden", playerEntries.length < 2 || room.status === "reveal");
@@ -1609,7 +1906,6 @@
           return `<button type="button" onclick="switchActiveVoter('${pid}')" class="rounded-full px-2.5 py-1 text-[11px] font-bold border transition ${active ? "bg-fuchsia-600 border-fuchsia-400 text-white" : voted ? "bg-emerald-950/60 border-emerald-500/40 text-emerald-300" : "bg-zinc-900 border-zinc-700 text-zinc-400"}">${voted ? "✓ " : ""}${escapeHtml(p.name)}</button>`;
         }).join("");
 
-        // Shield / Double Tokens Bar
         const showTokens = !!room.modifiers.tokens && room.status === "question";
         $("q-tokens-bar").classList.toggle("hidden", !showTokens);
         if (showTokens) {
@@ -1620,7 +1916,6 @@
           $("btn-token-double").classList.toggle("opacity-40", !!myTok.doubleUsed);
         }
 
-        // Vote vs Reveal areas
         const isReveal = room.status === "reveal";
         $("q-vote-area").classList.toggle("hidden", isReveal);
         $("q-sidebet-area").classList.toggle("hidden", isReveal || !room.modifiers.sideBet);
@@ -1655,18 +1950,17 @@
                   <span class="font-mono text-zinc-400">${count} (${pct}%)</span>
                 </div>
                 <div class="h-3 w-full overflow-hidden rounded-full bg-zinc-800">
-                  <div class="h-full ${idx === 0 ? "bg-gradient-to-r from-fuchsia-500 to-amber-400" : "bg-zinc-600"} transition-all duration-500" style="width:${pct}%"></div>
+                  <div class="h-full ${idx === 0 ? "bg-gradient-to-r from-indigo-500 to-fuchsia-500" : "bg-zinc-600"} transition-all duration-500" style="width:${pct}%"></div>
                 </div>
               </div>`;
           }).join("") : `<div class="text-center text-xs text-zinc-400">No votes cast this round.</div>`;
 
-          // Show Exposed Vote Log if this round is exposed
           const showExposed = exposeInfo.exposed && Object.keys(ans).length > 0;
           $("q-exposed-log").classList.toggle("hidden", !showExposed);
           if (showExposed) {
             $("q-exposed-list").innerHTML = Object.entries(ans).map(([pid, pick]) => {
               const voter = (room.players[pid] && room.players[pid].name) || "Someone";
-              return `<div><strong class="text-white">${escapeHtml(voter)}</strong> voted for <strong class="text-rose-300">${escapeHtml(pick)}</strong></div>`;
+              return `<div><strong class="text-white">${escapeHtml(voter)}</strong> voted for <strong class="text-emerald-300">${escapeHtml(pick)}</strong></div>`;
             }).join("");
           }
         }
@@ -1703,15 +1997,42 @@
       }
     }
 
-    // Initialize home counters
-    $("bank-count-badge").textContent = `${FULL_QUESTIONS.length.toLocaleString()} Unique Questions Loaded`;
-    refreshHistoryCount();
+    /* =================================================================
+       15. BOOTSTRAP: AUTO-CHECK ?room=CODE & #room=CODE ON LOAD
+       ================================================================= */
+    async function initApp() {
+      $("bank-count-badge").textContent = `${FULL_QUESTIONS.length.toLocaleString()} Unique Questions Loaded`;
+      refreshHistoryCount();
 
-    // Expose globals for inline handlers
+      const { code, syncUrl } = getRoomParamsFromUrl();
+      if (syncUrl) {
+        try { localStorage.setItem(FIREBASE_KEY, syncUrl); } catch (_) {}
+      }
+      updateSyncIndicators();
+
+      if (code) {
+        $("join-code-input").value = code;
+        const found = await store.get(code);
+        if (found) {
+          showScreen("join");
+          toast(`Room ${code} found! Enter your name to join.`);
+        } else {
+          missingRoomCode = code;
+          $("missing-room-code").textContent = code;
+          $("btn-create-missing-room").textContent = `Create Room ${code} Here`;
+          showScreen("missing-room");
+        }
+      }
+    }
+
+    initApp();
+
+    // Expose globals for inline HTML handlers
     Object.assign(window, {
-      showScreen, confirmLeaveToHome, addFriendTag, removeFriendTag,
-      setSetupMode, setModifier, resetQuestionHistory,
-      createRoom, joinRoom, copyRoomInvite, submitCustomQuestion,
+      showScreen, openHostSetup, clearPrefilledRoomCode, createMissingRoomHere, confirmLeaveToHome,
+      saveCloudSyncUrl, clearCloudSyncUrl,
+      addFriendTag, removeFriendTag, setSetupMode, setModifier, resetQuestionHistory,
+      createRoom, joinRoom, copyInviteLink, submitCustomQuestion,
       startQuiz, submitModeVote, forceRevealModeVote, beginQuizAfterModeVote,
       switchActiveVoter, activateToken, playExposeCard, getRoundExposeInfo,
       submitVote, submitSideBet, forceRevealPoll, nextQuestion,
