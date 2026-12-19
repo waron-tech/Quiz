@@ -46,17 +46,16 @@
   <main class="flex-1 max-w-2xl w-full mx-auto px-4 py-6 flex flex-col gap-5">
 
     <!-- Sync Status Banner -->
-    <div id="sync-banner" class="rounded-xl border border-emerald-500/30 bg-emerald-500/10 px-4 py-2.5 text-xs text-emerald-200 flex items-center justify-between gap-3">
-      <span id="sync-banner-text">Connecting to Firestore (quiz-5eed5)...</span>
+    <div id="sync-banner" role="status" class="rounded-xl border border-emerald-500/30 bg-emerald-500/10 px-4 py-2.5 text-xs text-emerald-200 flex items-center justify-between gap-3">
+      <span id="sync-banner-text">Connecting to the room server…</span>
       <span id="sync-mode-pill" class="font-mono uppercase text-[10px] px-2 py-0.5 rounded-full bg-zinc-900 text-zinc-300">INIT</span>
     </div>
 
     <!-- Missing Room Recovery Card -->
     <section id="screen-missing-room" class="hidden pop-in rounded-2xl bg-zinc-900 border border-amber-500/40 p-6 space-y-4 text-center">
       <div class="text-amber-400 font-bold text-lg">Room <span id="missing-room-code" class="font-mono">----</span> not found</div>
-      <p class="text-sm text-zinc-400">This room hasn't been created yet (or Firestore rules blocked reading it). You can create it right now or head back home.</p>
+      <p class="text-sm text-zinc-400">Check the room code with the host and try again.</p>
       <div class="flex flex-wrap justify-center gap-3">
-        <button onclick="createMissingRoom()" class="rounded-xl bg-amber-400 hover:bg-amber-300 text-zinc-950 font-bold px-5 py-2.5 text-sm">Create Room Here</button>
         <button onclick="goHome()" class="rounded-xl bg-zinc-800 hover:bg-zinc-700 text-white font-semibold px-5 py-2.5 text-sm">Back Home</button>
       </div>
     </section>
@@ -136,7 +135,7 @@
 
       <!-- Game Rules & Modifiers -->
       <details class="rounded-2xl bg-zinc-900 border border-zinc-800 p-4 space-y-3" open>
-        <summary class="cursor-pointer text-xs font-bold uppercase tracking-wider text-amber-300">Game Rules &amp; Modifiers (All 10 Options)</summary>
+        <summary class="cursor-pointer text-xs font-bold uppercase tracking-wider text-amber-300">Game Rules &amp; Modifiers</summary>
         <div class="grid sm:grid-cols-2 gap-3 pt-2 text-xs">
           <label class="space-y-1">
             <span class="text-zinc-400 block">Exposed Rounds</span>
@@ -155,16 +154,8 @@
             </select>
           </label>
           <label class="flex items-center gap-2 rounded-lg bg-zinc-950 border border-zinc-800 px-3 py-2">
-            <input id="opt-defend" type="checkbox" checked class="accent-fuchsia-500" />
-            <span>30s "Defend Yourself" Timer</span>
-          </label>
-          <label class="flex items-center gap-2 rounded-lg bg-zinc-950 border border-zinc-800 px-3 py-2">
             <input id="opt-tokens" type="checkbox" checked class="accent-fuchsia-500" />
-            <span>Shield skips your Defend timer once; Double counts your vote twice.</span>
-          </label>
-          <label class="flex items-center gap-2 rounded-lg bg-zinc-950 border border-zinc-800 px-3 py-2">
-            <input id="opt-sidebet" type="checkbox" checked class="accent-fuchsia-500" />
-            <span>Predict the Winner Side Bet</span>
+            <span>One Double Vote per player.</span>
           </label>
           <label class="flex items-center gap-2 rounded-lg bg-zinc-950 border border-zinc-800 px-3 py-2">
             <input id="opt-customq" type="checkbox" checked class="accent-fuchsia-500" />
@@ -279,14 +270,7 @@
         <h2 id="q-text" class="text-xl sm:text-2xl font-bold"></h2>
         <div id="q-options" class="grid gap-2"></div>
 
-        <div id="sidebet-wrap" class="hidden pt-2 border-t border-zinc-800 space-y-2">
-          <div class="text-xs text-amber-300 font-semibold">Predict the Winner (Side Bet)</div>
-          <p class="text-[11px] text-zinc-400">A tied round pays no points.</p>
-          <div id="sidebet-options" class="flex flex-wrap gap-1.5"></div>
-        </div>
-
         <div class="flex flex-wrap gap-2 pt-2">
-          <button id="token-shield-btn" onclick="toggleToken('shield')" class="hidden rounded-xl bg-sky-500/20 border border-sky-500/40 text-sky-200 px-3 py-1.5 text-xs font-bold">🛡️ Shield</button>
           <button id="token-double-btn" onclick="toggleToken('double')" class="hidden rounded-xl bg-purple-500/20 border border-purple-500/40 text-purple-200 px-3 py-1.5 text-xs font-bold">✨ 2x Vote</button>
           <button id="expose-card-btn" onclick="playExposeCard()" class="hidden rounded-xl bg-orange-500/20 border border-orange-500/40 text-orange-200 px-3 py-1.5 text-xs font-bold">👁️ Play Expose Card</button>
         </div>
@@ -308,19 +292,11 @@
       </div>
     </section>
 
-    <section id="screen-transition" class="hidden pop-in space-y-5" aria-live="polite">
-      <div class="rounded-2xl bg-zinc-900 border border-zinc-800 p-6 text-center space-y-2">
-        <h2 id="transition-label" class="text-xl font-bold">Results in</h2>
-        <p id="transition-count" class="text-4xl font-mono text-amber-300"></p>
-      </div>
-    </section>
-
     <!-- REVEAL -->
     <section id="screen-reveal" class="hidden pop-in space-y-5">
       <div class="rounded-2xl bg-zinc-900 border border-zinc-800 p-6 space-y-4">
         <div class="flex items-center justify-between">
           <span class="rounded-full bg-amber-500/20 text-amber-300 px-3 py-0.5 text-xs font-bold uppercase">Results</span>
-          <span id="defend-timer" class="hidden font-mono text-sm font-bold text-rose-400">Defend: 30s</span>
         </div>
         <h2 id="reveal-q-text" class="text-xl font-bold"></h2>
         <div id="reveal-results-container" class="space-y-2"></div>
@@ -353,7 +329,7 @@
 
   <script type="module">
     import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
-    import { getFirestore, doc, setDoc, getDoc, onSnapshot, updateDoc, runTransaction, serverTimestamp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
+    import { getFirestore, doc, getDocFromServer, onSnapshot, updateDoc, runTransaction } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
 
     const firebaseConfig = {
       apiKey: "AIzaSyCquldRs14r3p2ltrnoWg2bjjGtOttfzuU",
@@ -5408,13 +5384,28 @@
           return !!patch;
         });
       },
-      async get(code) { const s = await withTimeout(getDoc(doc(db, "rooms", code))); return s.exists() ? s.data() : null; },
-      set(code, data) { return withTimeout(setDoc(doc(db, "rooms", code), data)); },
+      async get(code) {
+        const s = await withTimeout(getDocFromServer(doc(db, "rooms", code)));
+        return s.exists() ? s.data() : null;
+      },
+      create(code, data) {
+        const ref = doc(db, "rooms", code);
+        return runTransaction(db, async tx => {
+          if ((await tx.get(ref)).exists()) return false;
+          tx.set(ref, data);
+          return true;
+        });
+      },
       update(code, patch) { return withTimeout(updateDoc(doc(db, "rooms", code), patch)); },
-      subscribe(code, cb) {
-        return onSnapshot(doc(db, "rooms", code), (s) => cb(s.exists() ? s.data() : null), (err) => {
-          console.error(err);
-          setSyncBanner("Firestore listener blocked — using local fallback.", "LOCAL", false);
+      subscribe(code, cb, status) {
+        return onSnapshot(doc(db, "rooms", code), { includeMetadataChanges: true }, s => {
+          if (s.metadata.fromCache) { status("waiting"); return; }
+          if (s.metadata.hasPendingWrites) return;
+          status("live");
+          cb(s.exists() ? s.data() : null);
+        }, err => {
+          console.error("Room listener stopped", err);
+          status("stopped");
         });
       }
     };
@@ -5455,10 +5446,8 @@
     };
 
     let store = db ? FireStore : LocalStore;
-    function useLocalMode(reason) {
-      store = LocalStore;
-      setSyncBanner(reason, "LOCAL", false);
-    }
+    let syncState = "idle";
+    let subscriptionVersion = 0;
 
     // --- State ---
     let friends = [];
@@ -5467,15 +5456,11 @@
     let playerId = null;
     let room = null;
     let unsubscribe = null;
-    let defendInterval = null;
-    const REVEAL_LEAD_MS = 3000;
-    let transitionTimer = null;
     let currentScreen = null;
     let currentRound = null;
     let revealSoundKey = null;
     let pendingVote = null;
-    let pendingSideBet = null;
-    let pendingTokens = { shield: false, double: false };
+    let pendingTokens = { double: false };
     let lastReactionTs = 0;
     let audioCtx = null;
 
@@ -5511,16 +5496,18 @@
     }
 
     function showScreen(id) {
-      ["screen-home","screen-missing-room","screen-host-setup","screen-join","screen-lobby","screen-mode-vote","screen-question","screen-transition","screen-reveal","screen-final"]
+      ["screen-home","screen-missing-room","screen-host-setup","screen-join","screen-lobby","screen-mode-vote","screen-question","screen-reveal","screen-final"]
         .forEach(s => $(s).classList.toggle("hidden", s !== id));
       if (id !== currentScreen) window.scrollTo({ top: 0 });
       currentScreen = id;
     }
 
     function goHome() {
+      ++subscriptionVersion;
       if (unsubscribe) { unsubscribe(); unsubscribe = null; }
-      clearTimeout(transitionTimer);
-      clearInterval(defendInterval);
+      syncState = "idle";
+      store = db ? FireStore : LocalStore;
+      setSyncBanner(db ? "Ready to join or host." : "Room server unavailable. Try reloading.", db ? "READY" : "OFFLINE", !!db);
       currentRound = revealSoundKey = null;
       resetRoundInputs();
       roomCode = null;
@@ -5629,14 +5616,12 @@
         enabledModes: { spicy: modeSettings.spicy === "on", fb: modeSettings.fb === "on" },
         modeVotes: {},
         options,
-        tokens: { [pid]: { shield: 1, double: 1, expose: 1 } },
+        tokens: { [pid]: { double: 1, expose: 1 } },
         customQuestions: [],
         questions: [],
         qIndex: 0,
         votes: {},
-        sideBets: {},
         exposedRounds: {},
-        scores: { [pid]: 0 },
         lastReaction: null
       };
     }
@@ -5645,9 +5630,7 @@
       return {
         exposeMode: $("opt-expose-mode").value,
         curve: $("opt-curve").value,
-        defend: $("opt-defend").checked,
         tokens: $("opt-tokens").checked,
-        sidebet: $("opt-sidebet").checked,
         customq: $("opt-customq").checked,
         norepeat: $("opt-norepeat").checked,
         awards: $("opt-awards").checked,
@@ -5671,36 +5654,21 @@
       const options = readHostOptions();
 
       try {
-        let code = makeCode();
-        const data = buildRoomObject(code, hostName, friends, count, options);
-        try {
-          for (let tries = 0; tries < 5 && (await store.get(code)); tries++) {
-            code = makeCode();
-            data.code = code;
-          }
-          await store.set(code, data);
-          setSyncBanner("Live multi-phone sync active via Firestore (quiz-5eed5).", "FIRESTORE", true);
-        } catch (e) {
-          if (store !== FireStore) throw e;
-          useLocalMode("Firestore blocked/offline — using local browser storage.");
-          await store.set(code, data);
+        if (!db || !navigator.onLine) throw new Error("Room server unavailable");
+        for (let tries = 0; tries < 5; tries++) {
+          const code = makeCode();
+          const data = buildRoomObject(code, hostName, friends, count, options);
+          if (await FireStore.create(code, data)) { enterRoom(code); return; }
         }
-        enterRoom(code);
+        throw new Error("Could not assign a room code");
       } catch (e) {
         console.error(e);
-        err.textContent = "Couldn't create the room. Try again.";
+        err.textContent = "Couldn't create a live room. Check your connection and try again.";
         err.classList.remove("hidden");
       } finally {
         btn.disabled = false;
         btn.innerHTML = "Create Room &amp; Get Share Link →";
       }
-    }
-
-    async function createMissingRoom() {
-      const code = $("missing-room-code").textContent.trim().toUpperCase();
-      const data = buildRoomObject(code, "Host", ["Alex", "Sam"], 20, readHostOptions());
-      await store.set(code, data);
-      enterRoom(code);
     }
 
     async function joinRoom() {
@@ -5715,41 +5683,35 @@
       const btn = $("join-room-btn");
       btn.disabled = true;
       try {
-        let data = null;
-        try {
-          data = await store.get(code);
-        } catch (e) {
-          if (store === FireStore && (await LocalStore.get(code))) {
-            useLocalMode("Firestore unreachable — using local browser storage.");
-            data = await LocalStore.get(code);
-          } else {
-            return fail("Couldn't reach the room server. Check Firestore rules.");
+        if (!db || !navigator.onLine) return fail("Can't connect to the room server. Try again when you're online.");
+        store = FireStore;
+        const saved = loadSession();
+        const pid = randId();
+        let joinedAs, outcome;
+        await FireStore.change(code, fresh => {
+          joinedAs = null;
+          outcome = "";
+          if (saved?.code === code && !saved.local && fresh.players?.[saved.pid]) {
+            joinedAs = saved.pid;
+            return null;
           }
-        }
-        if (!data && store === FireStore && (await LocalStore.get(code))) {
-          useLocalMode("Room found in local browser storage.");
-          data = await LocalStore.get(code);
-        }
-        if (!data) {
+          if (Object.values(fresh.players || {}).some(p => p.name.toLowerCase() === name.toLowerCase())) {
+            outcome = "Someone in this room already has that name.";
+            return null;
+          }
+          joinedAs = pid;
+          return {
+            [`players.${pid}`]: { name, joinedAt: Date.now() },
+            [`tokens.${pid}`]: { double: 1, expose: 1 }
+          };
+        });
+        if (outcome) return fail(outcome);
+        if (!joinedAs) {
           $("missing-room-code").textContent = code;
           showScreen("screen-missing-room");
           return;
         }
-
-        const existing = Object.entries(data.players || {}).find(([, p]) => p.name.toLowerCase() === name.toLowerCase());
-        const saved = loadSession();
-        if (saved && saved.code === code && data.players && data.players[saved.pid]) {
-          playerId = saved.pid;
-        } else if (existing) {
-          return fail("Someone in this room already has that name.");
-        } else {
-          playerId = randId();
-          await store.update(code, {
-            [`players.${playerId}`]: { name, joinedAt: Date.now() },
-            [`tokens.${playerId}`]: { shield: 1, double: 1, expose: 1 },
-            [`scores.${playerId}`]: 0
-          });
-        }
+        playerId = joinedAs;
         enterRoom(code);
       } catch (e) {
         console.error(e);
@@ -5760,8 +5722,6 @@
     }
 
     function enterRoom(code) {
-      clearTimeout(transitionTimer);
-      clearInterval(defendInterval);
       currentRound = revealSoundKey = null;
       resetRoundInputs();
       roomCode = code;
@@ -5773,8 +5733,31 @@
       $("lobby-code").textContent = code;
       $("room-badge").classList.remove("hidden");
       $("room-badge").classList.add("flex");
+      watchRoom();
+    }
+
+    function roomSyncStatus(state) {
+      if (syncState === state) return;
+      syncState = state;
+      if (state === "live") setSyncBanner("Live room sync", "LIVE");
+      else if (state === "local") setSyncBanner("Room is on this browser only.", "LOCAL", false);
+      else if (state === "stopped") setSyncBanner("Room sync stopped. Reload this tab to reconnect.", "OFFLINE", false);
+      else if (!navigator.onLine) setSyncBanner("You're offline. This room will catch up when you're back online.", "OFFLINE", false);
+      else setSyncBanner(room ? "Reconnecting to the room…" : "Connecting to the room…", "SYNCING", false);
+    }
+
+    function watchRoom() {
+      if (!roomCode) return;
       if (unsubscribe) unsubscribe();
-      unsubscribe = store.subscribe(code, onRoomUpdate);
+      const code = roomCode;
+      const watching = ++subscriptionVersion;
+      syncState = null;
+      roomSyncStatus(store === LocalStore ? "local" : "waiting");
+      unsubscribe = store.subscribe(code, data => {
+        if (subscriptionVersion === watching) onRoomUpdate(data);
+      }, status => {
+        if (subscriptionVersion === watching) roomSyncStatus(status);
+      });
     }
 
     function shareUrlFor(code) {
@@ -5871,7 +5854,7 @@
           if (needsVote) return { phase: "mode-vote", modeVotes: {} };
           usedOptions = fresh;
           selected = pickQuestions(fresh);
-          return { questions: selected, phase: "question", qIndex: 0, votes: {}, sideBets: {} };
+          return { questions: selected, phase: "question", qIndex: 0, votes: {} };
         });
         if (changed && selected) recordQuestions(usedOptions, selected);
       } catch { toast("Could not start the game. Try again."); }
@@ -5903,7 +5886,7 @@
           }
           usedOptions = { ...fresh, enabledModes };
           selected = pickQuestions(usedOptions);
-          return { enabledModes, questions: selected, phase: "question", qIndex: 0, votes: {}, sideBets: {} };
+          return { enabledModes, questions: selected, phase: "question", qIndex: 0, votes: {} };
         });
         if (changed && selected) recordQuestions(usedOptions, selected);
       } catch { toast("Could not lock in modes. Try again."); }
@@ -5912,12 +5895,11 @@
 
     function resetRoundInputs() {
       pendingVote = null;
-      pendingSideBet = null;
-      pendingTokens = { shield: false, double: false };
+      pendingTokens = { double: false };
     }
 
     function toggleToken(t) {
-      if (room?.phase !== "question" || !room.options?.tokens || pendingVote) return;
+      if (room?.phase !== "question" || !room.options?.tokens || pendingVote || t !== "double") return;
       const left = room.tokens?.[playerId]?.[t] || 0;
       const qKey = `q${room.qIndex}`;
       if (left <= 0 || room.votes?.[qKey]?.[playerId]) return;
@@ -5951,14 +5933,13 @@
       const pid = playerId, code = roomCode, requested = { ...pendingTokens };
       pendingVote = targetName;
       renderQuestion();
+      let voted = false;
       try {
-        const voted = await store.change(code, fresh => {
+        voted = await store.change(code, fresh => {
           if (fresh.phase !== "question" || fresh.qIndex !== index || fresh.votes?.[qKey]?.[pid] || !fresh.players?.[pid] || !buildOptions(fresh).includes(targetName)) return null;
           const token = fresh.tokens?.[pid] || {};
           const double = fresh.options.tokens && requested.double && token.double > 0;
-          const shield = fresh.options.tokens && requested.shield && token.shield > 0;
-          const patch = { [`votes.${qKey}.${pid}`]: { target: targetName, weight: double ? 2 : 1, shield: !!shield } };
-          if (shield) patch[`tokens.${pid}.shield`] = token.shield - 1;
+          const patch = { [`votes.${qKey}.${pid}`]: { target: targetName, weight: double ? 2 : 1 } };
           if (double) patch[`tokens.${pid}.double`] = token.double - 1;
           return patch;
         });
@@ -5966,27 +5947,8 @@
       } catch { toast("Vote not saved. Tap again to retry."); }
       finally {
         if (roomCode === code && room?.phase === "question" && room.qIndex === index) {
-          pendingVote = null;
-          if (room.votes?.[qKey]?.[pid]) pendingTokens = { shield: false, double: false };
-          renderQuestion();
-        }
-      }
-    }
-
-    async function castSideBet(targetName) {
-      if (room?.phase !== "question" || !room.options.sidebet || pendingSideBet) return;
-      const index = room.qIndex;
-      const qKey = `q${index}`;
-      const pid = playerId, code = roomCode;
-      pendingSideBet = targetName;
-      renderQuestion();
-      try {
-        await store.change(code, fresh => fresh.phase === "question" && fresh.qIndex === index && fresh.players?.[pid] && buildOptions(fresh).includes(targetName)
-          ? { [`sideBets.${qKey}.${pid}`]: targetName } : null);
-      } catch { toast("Side bet not saved. Tap again to retry."); }
-      finally {
-        if (roomCode === code && room?.phase === "question" && room.qIndex === index) {
-          pendingSideBet = null;
+          if (!voted || room.votes?.[qKey]?.[pid]) pendingVote = null;
+          if (room.votes?.[qKey]?.[pid]) pendingTokens = { double: false };
           renderQuestion();
         }
       }
@@ -6018,25 +5980,15 @@
       return { sorted, max, tied: leaders.length > 1, winner: leaders.length === 1 ? leaders[0] : null };
     }
 
-    const serverNow = () => store === FireStore ? serverTimestamp() : Date.now();
     let advancing = false;
     async function revealQuestion() {
       if (room?.phase !== "question" || !isHost() || advancing) return;
       const index = room.qIndex;
-      const qKey = `q${index}`;
       advancing = true;
       try {
         await store.change(roomCode, fresh => {
           if (fresh.phase !== "question" || fresh.qIndex !== index || fresh.hostId !== playerId) return null;
-          const votes = fresh.votes?.[qKey] || {};
-          const { winner } = tallyVotes(votes);
-          const patch = { phase: "reveal", transitionAt: serverNow() };
-          if (winner && fresh.options.sidebet) {
-            for (const [pid, bet] of Object.entries(fresh.sideBets?.[qKey] || {})) {
-              if (bet === winner) patch[`scores.${pid}`] = (fresh.scores?.[pid] || 0) + 1;
-            }
-          }
-          return patch;
+          return { phase: "reveal" };
         });
       } catch { toast("Could not reveal results. Try again."); }
       finally { advancing = false; }
@@ -6050,34 +6002,11 @@
         await store.change(roomCode, fresh => {
           if (fresh.phase !== "reveal" || fresh.qIndex !== index || fresh.hostId !== playerId) return null;
           return index + 1 >= fresh.questions.length
-            ? { phase: "final", transitionAt: serverNow() }
+            ? { phase: "final" }
             : { qIndex: index + 1, phase: "question" };
         });
       } catch { toast("Could not advance. Try again."); }
       finally { advancing = false; }
-    }
-
-    function sharedRevealTime(r) {
-      if (!("transitionAt" in r)) return 0; // Rooms created with an older build.
-      const value = typeof r.transitionAt === "number" ? r.transitionAt : r.transitionAt?.toMillis?.();
-      return Number.isFinite(value) ? value + REVEAL_LEAD_MS : null;
-    }
-
-    function renderScheduledResult() {
-      clearTimeout(transitionTimer);
-      const at = sharedRevealTime(room);
-      const remaining = at === null ? null : at - Date.now();
-      if (remaining === null || remaining > 0) {
-        const title = room.phase === "reveal" ? "Results in" : (room.options.awards === false ? "Game complete in" : "Awards in");
-        const count = remaining === null ? "…" : String(Math.ceil(remaining / 1000));
-        if ($("transition-label").textContent !== title) $("transition-label").textContent = title;
-        if ($("transition-count").textContent !== count) $("transition-count").textContent = count;
-        showScreen("screen-transition");
-        if (remaining !== null) transitionTimer = setTimeout(renderScheduledResult, Math.max(1, remaining % 1000 || Math.min(remaining, 1000)));
-        return;
-      }
-      if (room.phase === "reveal") renderReveal();
-      else renderFinal();
     }
 
     function isRoundExposed(r) {
@@ -6157,7 +6086,6 @@
       const roundVotes = r.votes?.[qKey] || {};
       const confirmedVote = roundVotes[playerId]?.target;
       const myVote = confirmedVote || pendingVote;
-      const myBet = r.sideBets?.[qKey]?.[playerId] || pendingSideBet;
       const options = buildOptions(r);
 
       $("q-counter").textContent = `Q ${r.qIndex + 1} / ${r.questions.length}`;
@@ -6178,24 +6106,19 @@
         button.onclick = () => fn(name);
         return button;
       };
-      $("q-options").replaceChildren(...options.map(name => {
-        const active = myVote === name;
-        const btn = makeChoice(name, `w-full text-left rounded-xl px-4 py-3 font-semibold border transition ${active ? "bg-fuchsia-500/25 border-fuchsia-400 text-white" : "bg-zinc-950 border-zinc-800"}`, castVote);
+      const choices = $("q-options");
+      const choiceKey = JSON.stringify([r.code, r.qIndex, options]);
+      if (choices.dataset.key !== choiceKey) {
+        choices.replaceChildren(...options.map(name => makeChoice(name, "", castVote)));
+        choices.dataset.key = choiceKey;
+      }
+      for (const btn of choices.children) {
+        const active = myVote === btn.textContent;
+        btn.className = `w-full text-left rounded-xl px-4 py-3 font-semibold border transition ${active ? "bg-fuchsia-500/25 border-fuchsia-400 text-white" : "bg-zinc-950 border-zinc-800"}`;
         btn.setAttribute("aria-pressed", String(active));
-        return btn;
-      }));
-      $("sidebet-wrap").classList.toggle("hidden", !r.options.sidebet);
-      $("sidebet-options").replaceChildren(...options.map(name => {
-        const active = myBet === name;
-        const btn = makeChoice(name, `rounded-lg px-2.5 py-1 text-xs border ${active ? "bg-amber-400 text-zinc-950 font-bold border-amber-300" : "bg-zinc-950 border-zinc-800 text-zinc-300"}`, castSideBet);
-        btn.setAttribute("aria-pressed", String(active));
-        return btn;
-      }));
-
-      const myTok = r.tokens?.[playerId] || { shield: 0, double: 0, expose: 0 };
-      $("token-shield-btn").classList.toggle("hidden", !r.options.tokens || myTok.shield <= 0 || !!confirmedVote);
+      }
+      const myTok = r.tokens?.[playerId] || { double: 0, expose: 0 };
       $("token-double-btn").classList.toggle("hidden", !r.options.tokens || myTok.double <= 0 || !!confirmedVote);
-      $("token-shield-btn").textContent = `🛡️ Shield (${myTok.shield})${pendingTokens.shield ? " ✓" : ""}`;
       $("token-double-btn").textContent = `✨ 2x Vote (${myTok.double})${pendingTokens.double ? " ✓" : ""}`;
       const canExpose = r.options.exposeMode === "cards" && myTok.expose > 0 && !r.exposedRounds?.[qKey];
       $("expose-card-btn").classList.toggle("hidden", !canExpose);
@@ -6213,12 +6136,8 @@
       const r = room;
       const q = r.questions[r.qIndex];
       const roundVotes = r.votes?.[`q${r.qIndex}`] || {};
-      const { sorted, max, winner, tied } = tallyVotes(roundVotes);
-      const pc = Math.max(1, playerCount());
-      const isLandslide = winner !== null && max >= Math.ceil(pc * 0.6);
-      const shielded = winner !== null && Object.entries(roundVotes).some(([pid, vote]) => vote.shield && r.players?.[pid]?.name?.toLowerCase() === winner.toLowerCase());
-      const note = tied ? (r.options.sidebet ? "Tie for first. No side-bet points this round." : "Tie for first.")
-        : r.options.defend && isLandslide && shielded ? `${winner} used Shield and skips the Defend timer.` : "";
+      const { sorted, max, tied } = tallyVotes(roundVotes);
+      const note = tied ? "Tie for first." : "";
       $("reveal-note").textContent = note;
       $("reveal-note").classList.toggle("hidden", !note);
 
@@ -6235,21 +6154,6 @@
         $("reveal-exposed-breakdown").classList.remove("hidden");
       } else {
         $("reveal-exposed-breakdown").classList.add("hidden");
-      }
-
-      clearInterval(defendInterval);
-      if (r.options.defend && isLandslide && !shielded) {
-        const end = (sharedRevealTime(r) || Date.now()) + 30000;
-        const tick = () => {
-          const secs = Math.max(0, Math.ceil((end - Date.now()) / 1000));
-          $("defend-timer").textContent = `Defend ${winner}: ${secs}s`;
-          if (!secs) clearInterval(defendInterval);
-          return secs;
-        };
-        $("defend-timer").classList.remove("hidden");
-        if (tick()) defendInterval = setInterval(tick, 200);
-      } else {
-        $("defend-timer").classList.add("hidden");
       }
 
       const host = isHost();
@@ -6281,12 +6185,6 @@
           `Public Enemy #1: ${top ? `${namesWithTotal(top)} (${top} ${top === 1 ? "vote" : "votes"})` : "No votes"}`,
           `Most Trusted: ${namesWithTotal(low) || "Nobody"} (${low} ${low === 1 ? "vote" : "votes"})`
         ];
-        if (r.options.sidebet) {
-          const scores = Object.entries(r.players || {}).map(([pid, p]) => [p.name, r.scores?.[pid] || 0]);
-          const high = Math.max(0, ...scores.map(([, pts]) => pts));
-          const topNames = scores.filter(([, pts]) => high === pts).map(([name]) => name).sort(compareNames).join(" & ");
-          lines.push(`High Roller: ${high ? `${topNames} (${high} ${high === 1 ? "pt" : "pts"})` : "No correct bets"}`);
-        }
         $("receipt-awards").innerHTML = lines.map(l => `<div class="py-1 border-b border-zinc-300">${esc(l)}</div>`).join("");
       }
       showScreen("screen-final");
@@ -6299,9 +6197,7 @@
     }
 
     function onRoomUpdate(data) {
-      if (!data) { toast("That room no longer exists"); goHome(); return; }
-      clearTimeout(transitionTimer);
-      clearInterval(defendInterval);
+      if (!data) { goHome(); toast("That room no longer exists."); return; }
       room = data;
       const key = room.phase === "question" ? `${room.code}:${room.qIndex}` : null;
       if (key !== currentRound) {
@@ -6321,14 +6217,15 @@
       if (room.phase === "lobby") renderLobby();
       else if (room.phase === "mode-vote") renderModeVote();
       else if (room.phase === "question") renderQuestion();
-      else if (room.phase === "reveal" || room.phase === "final") renderScheduledResult();
+      else if (room.phase === "reveal") renderReveal();
+      else if (room.phase === "final") renderFinal();
     }
 
     Object.assign(window, {
       showScreen, goHome, setModeSetting, addFriendTag, removeFriendTag, addLobbyFriend,
-      clearHistory, createRoom, createMissingRoom, joinRoom, copyInviteLink,
+      clearHistory, createRoom, joinRoom, copyInviteLink,
       submitCustomQuestion, startModeVoteOrQuiz, castModeVote, finalizeModeVote,
-      toggleToken, playExposeCard, castVote, castSideBet, sendReaction,
+      toggleToken, playExposeCard, castVote, sendReaction,
       revealQuestion, nextQuestion, copyReceipt
     });
 
@@ -6337,10 +6234,16 @@
     renderFriendTags();
     $("bank-badge").textContent = `${QUESTION_BANK.length.toLocaleString()} Qs`;
     $("home-bank-count").textContent = QUESTION_BANK.length.toLocaleString();
-    document.addEventListener("visibilitychange", () => {
-      if (!document.hidden && (room?.phase === "reveal" || room?.phase === "final")) renderScheduledResult();
+    window.addEventListener("offline", () => {
+      if (roomCode && store === FireStore) { syncState = null; roomSyncStatus("waiting"); }
     });
-    setSyncBanner("Firestore (quiz-5eed5) initialized — ready for multi-phone rooms.", "FIRESTORE", true);
+    window.addEventListener("online", () => {
+      if (roomCode && store === FireStore) watchRoom();
+    });
+    document.addEventListener("visibilitychange", () => {
+      if (!document.hidden && roomCode && store === FireStore) watchRoom();
+    });
+    setSyncBanner(db ? "Ready to join or host." : "Room server unavailable. Try reloading.", db ? "READY" : "OFFLINE", !!db);
 
     $("join-code-input").addEventListener("input", (e) => {
       e.target.value = e.target.value.toUpperCase().replace(/[^A-Z0-9]/g, "");
@@ -6351,15 +6254,12 @@
       if (!code) return;
       const saved = loadSession();
       if (saved && saved.code === code && saved.pid) {
-        try {
-          if (saved.local) useLocalMode("Room created in local browser storage.");
-          const data = await store.get(code);
-          if (data && data.players && data.players[saved.pid]) {
-            playerId = saved.pid;
-            enterRoom(code);
-            return;
-          }
-        } catch (e) { console.error(e); }
+        if (saved.local || db) {
+          store = saved.local ? LocalStore : FireStore;
+          playerId = saved.pid;
+          enterRoom(code);
+          return;
+        }
       }
       $("join-code-input").value = code;
       showScreen("screen-join");
