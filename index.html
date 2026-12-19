@@ -66,7 +66,7 @@
       <div class="text-center space-y-2">
         <span class="inline-block rounded-full bg-fuchsia-500/15 border border-fuchsia-500/30 px-3 py-1 text-xs font-semibold text-fuchsia-300 uppercase tracking-wider">5,000 Questions • Live Votes</span>
         <h1 class="text-4xl sm:text-5xl font-bold tracking-tight bg-gradient-to-r from-white via-fuchsia-200 to-amber-200 bg-clip-text text-transparent">Who is getting exposed?</h1>
-        <p class="text-zinc-400 text-sm max-w-md mx-auto">Host a room, share the link, vote on Spicy &amp; Friendship Breaker modes, and play Expose Cards.</p>
+        <p class="text-zinc-400 text-sm max-w-md mx-auto">Add your squad's names, share the room code, vote on Spicy &amp; Friendship Breaker modes, and play Expose Cards.</p>
       </div>
       <div class="grid gap-3">
         <button onclick="showScreen('screen-host-setup')" class="w-full rounded-2xl bg-gradient-to-r from-fuchsia-500 to-pink-500 hover:opacity-95 text-white font-bold py-4 text-lg shadow-lg">👑 Host a Room</button>
@@ -77,7 +77,10 @@
     <!-- HOST SETUP -->
     <section id="screen-host-setup" class="hidden pop-in space-y-5">
       <button onclick="goHome()" class="text-xs text-zinc-400 hover:text-white">← Back</button>
-      <h2 class="text-2xl font-bold">Host Setup</h2>
+      <div>
+        <h2 class="text-2xl font-bold">Host Setup</h2>
+        <p class="text-sm text-zinc-400">Add friends' names for voting buttons (anyone who joins by code is also added automatically).</p>
+      </div>
 
       <div class="grid sm:grid-cols-2 gap-3">
         <div class="space-y-1.5">
@@ -96,10 +99,10 @@
       </div>
 
       <div class="space-y-1.5">
-        <label class="text-xs uppercase tracking-wider text-zinc-400 font-semibold">Voting Roster (Friends)</label>
+        <label class="text-xs uppercase tracking-wider text-zinc-400 font-semibold">Friends' Names (Voting Roster)</label>
         <div class="flex gap-2">
-          <input id="friend-name-input" type="text" placeholder="Add a friend's name" onkeydown="if(event.key==='Enter')addFriendTag()" class="flex-1 rounded-xl bg-zinc-900 border border-zinc-700 px-4 py-2.5 text-white" />
-          <button onclick="addFriendTag()" class="rounded-xl bg-zinc-800 hover:bg-zinc-700 border border-zinc-600 px-4 font-semibold text-sm">Add</button>
+          <input id="friend-name-input" type="text" placeholder="Type a name &amp; press Add" onkeydown="if(event.key==='Enter'){event.preventDefault();addFriendTag();}" class="flex-1 rounded-xl bg-zinc-900 border border-zinc-700 px-4 py-2.5 text-white" />
+          <button type="button" onclick="addFriendTag()" class="rounded-xl bg-zinc-800 hover:bg-zinc-700 border border-zinc-600 px-4 font-semibold text-sm">Add</button>
         </div>
         <div id="friend-tags" class="flex flex-wrap gap-2 pt-1"></div>
       </div>
@@ -131,7 +134,7 @@
         </div>
       </div>
 
-      <!-- Collapsible Game Rules & Modifiers -->
+      <!-- Game Rules & Modifiers -->
       <details class="rounded-2xl bg-zinc-900 border border-zinc-800 p-4 space-y-3" open>
         <summary class="cursor-pointer text-xs font-bold uppercase tracking-wider text-amber-300">Game Rules &amp; Modifiers (All 10 Options)</summary>
         <div class="grid sm:grid-cols-2 gap-3 pt-2 text-xs">
@@ -188,17 +191,17 @@
       </details>
 
       <p id="host-error" class="hidden text-sm text-rose-400 font-semibold"></p>
-      <button onclick="createRoom()" class="w-full rounded-2xl bg-gradient-to-r from-fuchsia-500 to-amber-400 text-zinc-950 font-bold py-4 text-lg">Create Room &amp; Get Share Link →</button>
+      <button id="create-room-btn" onclick="createRoom()" class="w-full rounded-2xl bg-gradient-to-r from-fuchsia-500 to-amber-400 text-zinc-950 font-bold py-4 text-lg">Create Room &amp; Get Share Link →</button>
     </section>
 
     <!-- JOIN -->
     <section id="screen-join" class="hidden pop-in space-y-4">
       <button onclick="goHome()" class="text-xs text-zinc-400 hover:text-white">← Back</button>
       <h2 class="text-2xl font-bold">Join a Room</h2>
-      <input id="join-code-input" type="text" maxlength="6" placeholder="ABCD" class="w-full rounded-xl bg-zinc-900 border border-zinc-700 px-4 py-3 font-mono text-2xl tracking-widest uppercase text-center" />
+      <input id="join-code-input" type="text" maxlength="4" placeholder="ABCD" class="w-full rounded-xl bg-zinc-900 border border-zinc-700 px-4 py-3 font-mono text-2xl tracking-widest uppercase text-center" />
       <input id="join-name-input" type="text" placeholder="Your Name" onkeydown="if(event.key==='Enter')joinRoom()" class="w-full rounded-xl bg-zinc-900 border border-zinc-700 px-4 py-3" />
       <p id="join-error" class="hidden text-sm text-rose-400 font-semibold"></p>
-      <button onclick="joinRoom()" class="w-full rounded-2xl bg-fuchsia-500 hover:bg-fuchsia-400 text-white font-bold py-4 text-lg">Enter Lobby →</button>
+      <button id="join-room-btn" onclick="joinRoom()" class="w-full rounded-2xl bg-fuchsia-500 hover:bg-fuchsia-400 text-white font-bold py-4 text-lg">Enter Lobby →</button>
     </section>
 
     <!-- LOBBY -->
@@ -214,9 +217,19 @@
       <div class="space-y-2">
         <div class="flex justify-between text-xs text-zinc-400 uppercase font-semibold">
           <span>Players in Lobby</span>
-          <span id="lobby-player-count" class="font-mono text-fuchsia-300">0</span>
+          <span id="lobby-player-count" class="font-mono text-fuchsia-300">0 joined</span>
         </div>
         <div id="lobby-players-list" class="grid grid-cols-2 gap-2"></div>
+      </div>
+
+      <!-- Host can also add extra voting names right inside the lobby -->
+      <div id="lobby-add-name-box" class="hidden rounded-2xl bg-zinc-900 border border-zinc-800 p-4 space-y-2">
+        <div class="text-xs font-bold uppercase text-amber-300">Add Extra Voting Name (Not Joining by Phone)</div>
+        <div class="flex gap-2">
+          <input id="lobby-friend-input" type="text" placeholder="Add a friend's name..." onkeydown="if(event.key==='Enter'){event.preventDefault();addLobbyFriend();}" class="flex-1 rounded-xl bg-zinc-950 border border-zinc-700 px-3 py-2 text-sm" />
+          <button type="button" onclick="addLobbyFriend()" class="rounded-xl bg-zinc-800 hover:bg-zinc-700 border border-zinc-600 px-4 text-sm font-bold">Add</button>
+        </div>
+        <div id="lobby-roster-preview" class="text-xs text-zinc-400"></div>
       </div>
 
       <div id="custom-q-box" class="hidden rounded-2xl bg-zinc-900 border border-zinc-800 p-4 space-y-2">
@@ -343,16 +356,21 @@
     };
 
     let db = null;
-    let firestoreReady = false;
     try {
       const app = initializeApp(firebaseConfig);
       db = getFirestore(app);
-      firestoreReady = true;
-    } catch (e) {
-      console.error("Firestore init failed", e);
+    } catch (err) {
+      console.error("Firebase failed to start", err);
     }
 
-    // --- Deterministic 5,000-Question Bank (4,000 Standard, 500 Spicy, 500 Friendship Breaker) ---
+    const $ = (id) => document.getElementById(id);
+    const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+    const randId = () => Math.random().toString(36).slice(2, 10);
+    const CODE_CHARS = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789";
+    const makeCode = () => Array.from({ length: 4 }, () => CODE_CHARS[Math.floor(Math.random() * CODE_CHARS.length)]).join("");
+    const withTimeout = (p, ms = 8000) => Promise.race([p, new Promise((_, rej) => setTimeout(() => rej(new Error("timeout")), ms))]);
+
+    // --- 5,000-Question Bank (4,000 Standard, 500 Spicy, 500 Friendship Breaker) ---
     const BASE_STANDARD = [
       "Who is the unofficial main character of this group?",
       "Who cancels plans 10 minutes before they start?",
@@ -394,26 +412,70 @@
     }
     const QUESTION_BANK = buildBank();
 
-    // --- State ---
-    const bc = typeof BroadcastChannel !== "undefined" ? new BroadcastChannel("aaron_quiz_sync") : null;
-    let unsubscribeRoom = null;
-    let defendInterval = null;
-    let currentRoomCode = null;
-    let currentRoom = null;
-    let myPlayerId = localStorage.getItem("aq_player_id") || ("p_" + Math.random().toString(36).slice(2, 9));
-    localStorage.setItem("aq_player_id", myPlayerId);
+    // --- Storage Adapter (Firestore + LocalStore fallback) ---
+    const FireStore = {
+      async get(code) { const s = await withTimeout(getDoc(doc(db, "rooms", code))); return s.exists() ? s.data() : null; },
+      set(code, data) { return withTimeout(setDoc(doc(db, "rooms", code), data)); },
+      update(code, patch) { return withTimeout(updateDoc(doc(db, "rooms", code), patch)); },
+      subscribe(code, cb) {
+        return onSnapshot(doc(db, "rooms", code), (s) => cb(s.exists() ? s.data() : null), (err) => {
+          console.error(err);
+          setSyncBanner("Firestore listener blocked — using local fallback.", "LOCAL", false);
+        });
+      }
+    };
 
-    let friendRoster = [];
+    function setPath(obj, path, value) {
+      const parts = path.split(".");
+      let o = obj;
+      for (let i = 0; i < parts.length - 1; i++) {
+        if (typeof o[parts[i]] !== "object" || o[parts[i]] === null) o[parts[i]] = {};
+        o = o[parts[i]];
+      }
+      o[parts[parts.length - 1]] = value;
+    }
+
+    const LocalStore = {
+      key: (code) => `aq_room_${code}`,
+      async get(code) { const raw = localStorage.getItem(this.key(code)); return raw ? JSON.parse(raw) : null; },
+      async set(code, data) { localStorage.setItem(this.key(code), JSON.stringify(data)); window.dispatchEvent(new CustomEvent("aq-local", { detail: code })); },
+      async update(code, patch) {
+        const d = (await this.get(code)) || {};
+        for (const [k, v] of Object.entries(patch)) setPath(d, k, v);
+        await this.set(code, d);
+      },
+      subscribe(code, cb) {
+        const onStorage = (e) => { if (e.key === this.key(code)) cb(e.newValue ? JSON.parse(e.newValue) : null); };
+        const onLocal = (e) => { if (e.detail === code) this.get(code).then(cb); };
+        window.addEventListener("storage", onStorage);
+        window.addEventListener("aq-local", onLocal);
+        this.get(code).then(cb);
+        return () => { window.removeEventListener("storage", onStorage); window.removeEventListener("aq-local", onLocal); };
+      }
+    };
+
+    let store = db ? FireStore : LocalStore;
+    function useLocalMode(reason) {
+      store = LocalStore;
+      setSyncBanner(reason, "LOCAL", false);
+    }
+
+    // --- State ---
+    let friends = [];
     let modeSettings = { spicy: "vote", fb: "off" };
+    let roomCode = null;
+    let playerId = null;
+    let room = null;
+    let unsubscribe = null;
+    let defendInterval = null;
     let pendingVote = null;
     let pendingSideBet = null;
     let pendingTokens = { shield: false, double: false };
     let lastReactionTs = 0;
-
-    // --- Audio ---
     let audioCtx = null;
+
     function playTone(freq, duration = 0.18, type = "sine") {
-      if (!currentRoom?.options?.audio) return;
+      if (!room?.options?.audio) return;
       try {
         audioCtx = audioCtx || new (window.AudioContext || window.webkitAudioContext)();
         const osc = audioCtx.createOscillator();
@@ -428,117 +490,59 @@
       } catch {}
     }
 
-    // --- UI Helpers ---
     function toast(msg) {
-      const el = document.getElementById("toast");
+      const el = $("toast");
       el.textContent = msg;
       el.classList.remove("hidden");
       clearTimeout(toast._t);
       toast._t = setTimeout(() => el.classList.add("hidden"), 2200);
     }
 
-    // FIX: Exposed on window so inline onclick handlers inside <script type="module"> work!
-    window.showScreen = function(id) {
-      ["screen-home","screen-missing-room","screen-host-setup","screen-join","screen-lobby","screen-mode-vote","screen-question","screen-reveal","screen-final"]
-        .forEach(s => document.getElementById(s).classList.toggle("hidden", s !== id));
-    };
-
-    window.goHome = function() {
-      currentRoomCode = null;
-      currentRoom = null;
-      document.getElementById("room-badge").classList.add("hidden");
-      history.replaceState({}, "", window.location.pathname);
-      window.showScreen("screen-home");
-    };
-
     function setSyncBanner(text, mode, ok = true) {
-      document.getElementById("sync-banner-text").textContent = text;
-      const pill = document.getElementById("sync-mode-pill");
+      $("sync-banner-text").textContent = text;
+      const pill = $("sync-mode-pill");
       pill.textContent = mode;
       pill.className = `font-mono uppercase text-[10px] px-2 py-0.5 rounded-full ${ok ? "bg-emerald-500/20 text-emerald-200" : "bg-amber-500/20 text-amber-200"}`;
     }
 
-    function getRoomFromUrl() {
-      const p = new URLSearchParams(window.location.search);
-      const q = p.get("room");
-      if (q) return q.trim().toUpperCase();
-      const m = window.location.hash.match(/room=([A-Z0-9_-]+)/i);
-      return m ? m[1].toUpperCase() : null;
+    function showScreen(id) {
+      ["screen-home","screen-missing-room","screen-host-setup","screen-join","screen-lobby","screen-mode-vote","screen-question","screen-reveal","screen-final"]
+        .forEach(s => $(s).classList.toggle("hidden", s !== id));
+      window.scrollTo({ top: 0 });
     }
 
-    function shareUrlFor(code) {
-      const u = new URL(window.location.href);
-      u.search = "";
-      u.hash = "";
-      u.searchParams.set("room", code);
-      return u.toString();
+    function goHome() {
+      if (unsubscribe) { unsubscribe(); unsubscribe = null; }
+      roomCode = null;
+      room = null;
+      sessionStorage.removeItem("aq_session");
+      $("room-badge").classList.add("hidden");
+      history.replaceState({}, "", window.location.pathname);
+      showScreen("screen-home");
     }
 
-    // --- Storage / Firestore Adapter ---
-    function localKey(code) { return `aq_room_${code}`; }
-    function readLocal(code) {
-      try { return JSON.parse(localStorage.getItem(localKey(code)) || "null"); } catch { return null; }
-    }
-    function writeLocal(code, data) {
-      localStorage.setItem(localKey(code), JSON.stringify(data));
-      bc?.postMessage({ code, data });
-    }
+    const isHost = () => room && room.hostId === playerId;
+    const playerEntries = () => Object.entries(room?.players || {}).sort((a, b) => (a[1].joinedAt || 0) - (b[1].joinedAt || 0));
+    const playerCount = () => playerEntries().length;
 
-    async function fetchRoom(code) {
-      if (firestoreReady && db) {
-        try {
-          const snap = await getDoc(doc(db, "rooms", code));
-          if (snap.exists()) {
-            const data = snap.data();
-            localStorage.setItem(localKey(code), JSON.stringify(data));
-            setSyncBanner("Live multi-phone sync active via Firestore (quiz-5eed5).", "FIRESTORE", true);
-            return data;
-          }
-        } catch (err) {
-          console.warn("Firestore read fallback:", err);
-          setSyncBanner("Firestore read blocked/offline — using local browser storage.", "LOCAL", false);
-        }
-      }
-      return readLocal(code);
+    // Restored from index (1).html: merges hostName, friends roster, and all joined players
+    function buildOptions(r = room) {
+      if (!r) return [];
+      const names = [
+        r.hostName,
+        ...(r.friends || []),
+        ...Object.values(r.players || {}).map((p) => p.name)
+      ].filter(Boolean);
+      const seen = new Set();
+      return names.filter((n) => {
+        const k = n.toLowerCase();
+        if (seen.has(k)) return false;
+        seen.add(k);
+        return true;
+      });
     }
 
-    async function saveRoom(code, data, isNew = false) {
-      writeLocal(code, data);
-      if (firestoreReady && db) {
-        try {
-          const ref = doc(db, "rooms", code);
-          if (isNew) await setDoc(ref, data);
-          else await updateDoc(ref, data);
-          setSyncBanner("Live multi-phone sync active via Firestore (quiz-5eed5).", "FIRESTORE", true);
-        } catch (err) {
-          console.warn("Firestore write fallback:", err);
-          setSyncBanner("Firestore write failed (check rules) — saved locally only.", "LOCAL", false);
-        }
-      }
-    }
-
-    function subscribeRoom(code) {
-      if (unsubscribeRoom) { unsubscribeRoom(); unsubscribeRoom = null; }
-      if (firestoreReady && db) {
-        unsubscribeRoom = onSnapshot(doc(db, "rooms", code), (snap) => {
-          if (snap.exists()) {
-            const data = snap.data();
-            localStorage.setItem(localKey(code), JSON.stringify(data));
-            handleRoomUpdate(data);
-          }
-        }, () => {
-          setSyncBanner("Firestore listener blocked — using same-browser sync.", "LOCAL", false);
-        });
-      }
-    }
-
-    bc?.addEventListener("message", (ev) => {
-      if (ev.data?.code === currentRoomCode && ev.data?.data) {
-        handleRoomUpdate(ev.data.data);
-      }
-    });
-
-    // --- Host Setup ---
+    // --- Setup & Roster ---
     function renderModeButtons() {
       for (const [key, groupId] of [["spicy","spicy-mode-group"],["fb","fb-mode-group"]]) {
         document.querySelectorAll(`#${groupId} button`).forEach(btn => {
@@ -547,353 +551,447 @@
         });
       }
     }
-    window.setModeSetting = function(key, val) { modeSettings[key] = val; renderModeButtons(); };
+    function setModeSetting(key, val) { modeSettings[key] = val; renderModeButtons(); }
 
-    window.addFriendTag = function() {
-      const inp = document.getElementById("friend-name-input");
-      const name = inp.value.trim();
-      if (!name || friendRoster.includes(name)) return;
-      friendRoster.push(name);
-      inp.value = "";
-      renderFriendTags();
-    };
-    window.removeFriendTag = function(name) {
-      friendRoster = friendRoster.filter(n => n !== name);
-      renderFriendTags();
-    };
     function renderFriendTags() {
-      document.getElementById("friend-tags").innerHTML = friendRoster.map(n =>
-        `<span class="inline-flex items-center gap-1.5 rounded-full bg-zinc-800 border border-zinc-700 px-3 py-1 text-xs">${n}<button onclick="removeFriendTag('${n.replace(/'/g,"\\'")}')" class="text-zinc-400 hover:text-white">×</button></span>`
-      ).join("");
+      $("friend-tags").innerHTML = friends.map((f, i) => `
+        <span class="inline-flex items-center gap-1.5 rounded-full bg-fuchsia-500/15 border border-fuchsia-500/30 px-3 py-1 text-sm text-fuchsia-200">
+          ${esc(f)}
+          <button type="button" onclick="removeFriendTag(${i})" class="text-fuchsia-300 hover:text-white" aria-label="Remove ${esc(f)}">×</button>
+        </span>`).join("");
     }
 
-    window.clearHistory = function() {
+    function addFriendTag() {
+      const input = $("friend-name-input");
+      const name = input.value.trim().slice(0, 24);
+      if (!name) return;
+      if (friends.some((f) => f.toLowerCase() === name.toLowerCase())) { toast("Already added"); input.value = ""; return; }
+      friends.push(name);
+      input.value = "";
+      input.focus();
+      renderFriendTags();
+    }
+
+    function removeFriendTag(i) {
+      friends.splice(i, 1);
+      renderFriendTags();
+    }
+
+    async function addLobbyFriend() {
+      if (!room || !isHost()) return;
+      const input = $("lobby-friend-input");
+      const name = input.value.trim().slice(0, 24);
+      if (!name) return;
+      const currentFriends = [...(room.friends || [])];
+      if (!currentFriends.some((f) => f.toLowerCase() === name.toLowerCase())) {
+        currentFriends.push(name);
+        await store.update(roomCode, { friends: currentFriends });
+        toast(`Added ${name} to voting roster`);
+      }
+      input.value = "";
+    }
+
+    function clearHistory() {
       localStorage.removeItem("aq_played_ids");
       toast("No-repeat history cleared");
-    };
-
-    function randomCode() {
-      const chars = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789";
-      return Array.from({ length: 4 }, () => chars[Math.floor(Math.random() * chars.length)]).join("");
     }
 
-    async function buildRoomObject(code, hostName, roster) {
-      const count = Number(document.getElementById("question-count-select").value || 20);
-      const options = {
-        exposeMode: document.getElementById("opt-expose-mode").value,
-        curve: document.getElementById("opt-curve").value,
-        defend: document.getElementById("opt-defend").checked,
-        tokens: document.getElementById("opt-tokens").checked,
-        sidebet: document.getElementById("opt-sidebet").checked,
-        customq: document.getElementById("opt-customq").checked,
-        norepeat: document.getElementById("opt-norepeat").checked,
-        awards: document.getElementById("opt-awards").checked,
-        audio: document.getElementById("opt-audio").checked,
-        reactions: document.getElementById("opt-reactions").checked
-      };
-      const players = [{ id: myPlayerId, name: hostName, isHost: true }];
-      const tokens = { [myPlayerId]: { shield: 1, double: 1, expose: 1 } };
+    function saveSession() {
+      sessionStorage.setItem("aq_session", JSON.stringify({ code: roomCode, pid: playerId, local: store === LocalStore }));
+    }
+    function loadSession() {
+      try { return JSON.parse(sessionStorage.getItem("aq_session")); } catch { return null; }
+    }
+
+    function buildRoomObject(code, hostName, rosterFriends, count, options) {
+      const pid = randId();
+      playerId = pid;
       return {
         code,
-        hostId: myPlayerId,
+        createdAt: Date.now(),
+        hostId: pid,
+        hostName,
+        friends: [...rosterFriends],
+        players: { [pid]: { name: hostName, joinedAt: Date.now() } },
         phase: "lobby",
         questionCount: count,
         modeSettings: { ...modeSettings },
         enabledModes: { spicy: modeSettings.spicy === "on", fb: modeSettings.fb === "on" },
         modeVotes: {},
         options,
-        roster: Array.from(new Set([hostName, ...roster])),
-        players,
-        tokens,
+        tokens: { [pid]: { shield: 1, double: 1, expose: 1 } },
         customQuestions: [],
         questions: [],
         qIndex: 0,
         votes: {},
         sideBets: {},
         exposedRounds: {},
-        scores: { [myPlayerId]: 0 },
+        scores: { [pid]: 0 },
         lastReaction: null
       };
     }
 
-    window.createRoom = async function() {
-      const hostName = document.getElementById("host-name-input").value.trim();
-      const errEl = document.getElementById("host-error");
-      if (!hostName) { errEl.textContent = "Enter your name first."; errEl.classList.remove("hidden"); return; }
-      errEl.classList.add("hidden");
-      const code = randomCode();
-      const room = await buildRoomObject(code, hostName, friendRoster);
-      currentRoomCode = code;
-      await saveRoom(code, room, true);
-      history.replaceState({}, "", `?room=${code}`);
-      subscribeRoom(code);
-      handleRoomUpdate(room);
-    };
+    function readHostOptions() {
+      return {
+        exposeMode: $("opt-expose-mode").value,
+        curve: $("opt-curve").value,
+        defend: $("opt-defend").checked,
+        tokens: $("opt-tokens").checked,
+        sidebet: $("opt-sidebet").checked,
+        customq: $("opt-customq").checked,
+        norepeat: $("opt-norepeat").checked,
+        awards: $("opt-awards").checked,
+        audio: $("opt-audio").checked,
+        reactions: $("opt-reactions").checked
+      };
+    }
 
-    window.createMissingRoom = async function() {
-      const code = document.getElementById("missing-room-code").textContent.trim();
-      const room = await buildRoomObject(code, "Host", ["Alex", "Sam"]);
-      currentRoomCode = code;
-      await saveRoom(code, room, true);
-      subscribeRoom(code);
-      handleRoomUpdate(room);
-    };
+    async function createRoom() {
+      const hostName = $("host-name-input").value.trim().slice(0, 24);
+      const err = $("host-error");
+      err.classList.add("hidden");
+      if (!hostName) { err.textContent = "Add your name first."; err.classList.remove("hidden"); return; }
+      if ($("friend-name-input").value.trim()) addFriendTag();
 
-    window.joinRoom = async function() {
-      const code = document.getElementById("join-code-input").value.trim().toUpperCase();
-      const name = document.getElementById("join-name-input").value.trim();
-      const errEl = document.getElementById("join-error");
-      if (code.length < 4 || !name) { errEl.textContent = "Enter a room code and your name."; errEl.classList.remove("hidden"); return; }
-      errEl.classList.add("hidden");
-      const room = await fetchRoom(code);
-      if (!room) {
-        document.getElementById("missing-room-code").textContent = code;
-        window.showScreen("screen-missing-room");
-        return;
+      const btn = $("create-room-btn");
+      btn.disabled = true;
+      btn.textContent = "Creating room...";
+
+      const count = Number($("question-count-select").value || 20);
+      const options = readHostOptions();
+
+      try {
+        let code = makeCode();
+        const data = buildRoomObject(code, hostName, friends, count, options);
+        try {
+          for (let tries = 0; tries < 5 && (await store.get(code)); tries++) {
+            code = makeCode();
+            data.code = code;
+          }
+          await store.set(code, data);
+          setSyncBanner("Live multi-phone sync active via Firestore (quiz-5eed5).", "FIRESTORE", true);
+        } catch (e) {
+          if (store !== FireStore) throw e;
+          useLocalMode("Firestore blocked/offline — using local browser storage.");
+          await store.set(code, data);
+        }
+        enterRoom(code);
+      } catch (e) {
+        console.error(e);
+        err.textContent = "Couldn't create the room. Try again.";
+        err.classList.remove("hidden");
+      } finally {
+        btn.disabled = false;
+        btn.innerHTML = "Create Room &amp; Get Share Link →";
       }
-      if (!room.players.some(p => p.id === myPlayerId)) {
-        room.players.push({ id: myPlayerId, name, isHost: false });
-      }
-      if (!room.roster.includes(name)) room.roster.push(name);
-      room.tokens = room.tokens || {};
-      room.tokens[myPlayerId] = room.tokens[myPlayerId] || { shield: 1, double: 1, expose: 1 };
-      room.scores = room.scores || {};
-      room.scores[myPlayerId] = room.scores[myPlayerId] || 0;
-      currentRoomCode = code;
-      await saveRoom(code, room, false);
-      history.replaceState({}, "", `?room=${code}`);
-      subscribeRoom(code);
-      handleRoomUpdate(room);
-    };
+    }
 
-    window.copyInviteLink = async function() {
-      if (!currentRoomCode) return;
-      const url = shareUrlFor(currentRoomCode);
+    async function createMissingRoom() {
+      const code = $("missing-room-code").textContent.trim().toUpperCase();
+      const data = buildRoomObject(code, "Host", ["Alex", "Sam"], 20, readHostOptions());
+      await store.set(code, data);
+      enterRoom(code);
+    }
+
+    async function joinRoom() {
+      const code = $("join-code-input").value.trim().toUpperCase();
+      const name = $("join-name-input").value.trim().slice(0, 24);
+      const err = $("join-error");
+      const fail = (msg) => { err.textContent = msg; err.classList.remove("hidden"); };
+      err.classList.add("hidden");
+      if (code.length !== 4) return fail("Room codes are 4 characters.");
+      if (!name) return fail("Add your name so people know who to blame.");
+
+      const btn = $("join-room-btn");
+      btn.disabled = true;
+      try {
+        let data = null;
+        try {
+          data = await store.get(code);
+        } catch (e) {
+          if (store === FireStore && (await LocalStore.get(code))) {
+            useLocalMode("Firestore unreachable — using local browser storage.");
+            data = await LocalStore.get(code);
+          } else {
+            return fail("Couldn't reach the room server. Check Firestore rules.");
+          }
+        }
+        if (!data && store === FireStore && (await LocalStore.get(code))) {
+          useLocalMode("Room found in local browser storage.");
+          data = await LocalStore.get(code);
+        }
+        if (!data) {
+          $("missing-room-code").textContent = code;
+          showScreen("screen-missing-room");
+          return;
+        }
+
+        const existing = Object.entries(data.players || {}).find(([, p]) => p.name.toLowerCase() === name.toLowerCase());
+        const saved = loadSession();
+        if (saved && saved.code === code && data.players && data.players[saved.pid]) {
+          playerId = saved.pid;
+        } else if (existing) {
+          return fail("Someone in this room already has that name.");
+        } else {
+          playerId = randId();
+          await store.update(code, {
+            [`players.${playerId}`]: { name, joinedAt: Date.now() },
+            [`tokens.${playerId}`]: { shield: 1, double: 1, expose: 1 },
+            [`scores.${playerId}`]: 0
+          });
+        }
+        enterRoom(code);
+      } catch (e) {
+        console.error(e);
+        fail("Couldn't join the room. Try again.");
+      } finally {
+        btn.disabled = false;
+      }
+    }
+
+    function enterRoom(code) {
+      roomCode = code;
+      saveSession();
+      const url = new URL(location.href);
+      url.searchParams.set("room", code);
+      history.replaceState(null, "", url);
+      $("room-code-display").textContent = code;
+      $("lobby-code").textContent = code;
+      $("room-badge").classList.remove("hidden");
+      $("room-badge").classList.add("flex");
+      if (unsubscribe) unsubscribe();
+      unsubscribe = store.subscribe(code, onRoomUpdate);
+    }
+
+    function shareUrlFor(code) {
+      const u = new URL(location.origin + location.pathname);
+      u.searchParams.set("room", code);
+      return u.toString();
+    }
+
+    async function copyInviteLink() {
+      if (!roomCode) return;
+      const url = shareUrlFor(roomCode);
       try { await navigator.clipboard.writeText(url); toast("Invite link copied!"); }
       catch { window.prompt("Copy invite link:", url); }
-    };
+    }
 
-    window.submitCustomQuestion = async function() {
-      if (!currentRoom) return;
-      const inp = document.getElementById("custom-q-input");
-      const q = inp.value.trim();
+    async function submitCustomQuestion() {
+      if (!room) return;
+      const q = $("custom-q-input").value.trim();
       if (!q) return;
-      const mine = (currentRoom.customQuestions || []).filter(x => x.by === myPlayerId);
-      if (mine.length >= 2) { toast("Max 2 custom questions"); return; }
-      currentRoom.customQuestions = [...(currentRoom.customQuestions || []), { by: myPlayerId, q, mode: "standard" }];
-      inp.value = "";
-      await saveRoom(currentRoomCode, currentRoom, false);
+      const existing = room.customQuestions || [];
+      if (existing.filter(x => x.by === playerId).length >= 2) { toast("Max 2 custom questions"); return; }
+      $("custom-q-input").value = "";
+      await store.update(roomCode, { customQuestions: [...existing, { by: playerId, q, mode: "standard" }] });
       toast("Custom question added!");
-    };
+    }
 
-    function pickQuestions(room) {
-      const played = new Set(room.options.norepeat ? JSON.parse(localStorage.getItem("aq_played_ids") || "[]") : []);
+    function pickQuestions(r) {
+      const played = new Set(r.options.norepeat ? JSON.parse(localStorage.getItem("aq_played_ids") || "[]") : []);
       const poolModes = ["standard"];
-      if (room.enabledModes.spicy) poolModes.push("spicy");
-      if (room.enabledModes.fb) poolModes.push("fb");
+      if (r.enabledModes.spicy) poolModes.push("spicy");
+      if (r.enabledModes.fb) poolModes.push("fb");
 
       let pool = QUESTION_BANK.filter(q => poolModes.includes(q.mode) && !played.has(q.id));
-      if (pool.length < room.questionCount) pool = QUESTION_BANK.filter(q => poolModes.includes(q.mode));
+      if (pool.length < r.questionCount) pool = QUESTION_BANK.filter(q => poolModes.includes(q.mode));
       pool = [...pool].sort(() => Math.random() - 0.5);
 
-      const customs = (room.customQuestions || []).map((c, idx) => ({ id: `custom-${idx}`, mode: "standard", q: c.q }));
-      let selected = [...customs, ...pool].slice(0, room.questionCount);
+      const customs = (r.customQuestions || []).map((c, idx) => ({ id: `custom-${idx}`, mode: "standard", q: c.q }));
+      let selected = [...customs, ...pool].slice(0, r.questionCount);
 
-      if (room.options.curve === "escalate") {
+      if (r.options.curve === "escalate") {
         const order = { standard: 0, spicy: 1, fb: 2 };
         selected.sort((a, b) => order[a.mode] - order[b.mode]);
       }
-      if (room.options.norepeat) {
+      if (r.options.norepeat) {
         const nextPlayed = Array.from(new Set([...played, ...selected.map(x => x.id)])).slice(-2000);
         localStorage.setItem("aq_played_ids", JSON.stringify(nextPlayed));
       }
       return selected;
     }
 
-    window.startModeVoteOrQuiz = async function() {
-      if (!currentRoom) return;
-      const needsVote = currentRoom.modeSettings.spicy === "vote" || currentRoom.modeSettings.fb === "vote";
+    async function startModeVoteOrQuiz() {
+      if (!room || !isHost()) return;
+      const needsVote = room.modeSettings.spicy === "vote" || room.modeSettings.fb === "vote";
       if (needsVote) {
-        currentRoom.phase = "mode-vote";
-        currentRoom.modeVotes = {};
-        await saveRoom(currentRoomCode, currentRoom, false);
+        await store.update(roomCode, { phase: "mode-vote", modeVotes: {} });
       } else {
-        currentRoom.questions = pickQuestions(currentRoom);
-        currentRoom.phase = "question";
-        currentRoom.qIndex = 0;
-        currentRoom.votes = {};
-        currentRoom.sideBets = {};
-        await saveRoom(currentRoomCode, currentRoom, false);
+        await store.update(roomCode, {
+          questions: pickQuestions(room),
+          phase: "question",
+          qIndex: 0,
+          votes: {},
+          sideBets: {}
+        });
       }
-    };
+    }
 
-    window.castModeVote = async function(modeKey, choice) {
-      if (!currentRoom) return;
-      currentRoom.modeVotes = currentRoom.modeVotes || {};
-      currentRoom.modeVotes[myPlayerId] = { ...(currentRoom.modeVotes[myPlayerId] || {}), [modeKey]: choice };
-      await saveRoom(currentRoomCode, currentRoom, false);
-    };
+    async function castModeVote(modeKey, choice) {
+      if (!room) return;
+      await store.update(roomCode, { [`modeVotes.${playerId}.${modeKey}`]: choice });
+    }
 
-    window.finalizeModeVote = async function() {
-      if (!currentRoom) return;
-      const entries = Object.values(currentRoom.modeVotes || {});
+    async function finalizeModeVote() {
+      if (!room || !isHost()) return;
+      const entries = Object.values(room.modeVotes || {});
       const total = Math.max(1, entries.length);
+      const enabledModes = { ...room.enabledModes };
       for (const key of ["spicy", "fb"]) {
-        if (currentRoom.modeSettings[key] === "vote") {
+        if (room.modeSettings[key] === "vote") {
           const yes = entries.filter(v => v[key] === true).length;
-          currentRoom.enabledModes[key] = yes > total / 2;
+          enabledModes[key] = yes > total / 2;
         }
       }
-      currentRoom.questions = pickQuestions(currentRoom);
-      currentRoom.phase = "question";
-      currentRoom.qIndex = 0;
-      currentRoom.votes = {};
-      currentRoom.sideBets = {};
-      await saveRoom(currentRoomCode, currentRoom, false);
-    };
+      const nextRoom = { ...room, enabledModes };
+      await store.update(roomCode, {
+        enabledModes,
+        questions: pickQuestions(nextRoom),
+        phase: "question",
+        qIndex: 0,
+        votes: {},
+        sideBets: {}
+      });
+    }
 
-    window.toggleToken = function(t) {
-      if (!currentRoom?.options?.tokens) return;
-      const left = currentRoom.tokens?.[myPlayerId]?.[t] || 0;
+    function toggleToken(t) {
+      if (!room?.options?.tokens) return;
+      const left = room.tokens?.[playerId]?.[t] || 0;
       if (left <= 0) return;
       pendingTokens[t] = !pendingTokens[t];
       renderQuestion();
-    };
+    }
 
-    window.playExposeCard = async function() {
-      if (!currentRoom || currentRoom.options.exposeMode !== "cards") return;
-      const qKey = `q${currentRoom.qIndex}`;
-      if (currentRoom.exposedRounds?.[qKey]) { toast("Already exposed this round"); return; }
-      const left = currentRoom.tokens?.[myPlayerId]?.expose || 0;
+    async function playExposeCard() {
+      if (!room || room.options.exposeMode !== "cards") return;
+      const qKey = `q${room.qIndex}`;
+      if (room.exposedRounds?.[qKey]) { toast("Already exposed this round"); return; }
+      const left = room.tokens?.[playerId]?.expose || 0;
       if (left <= 0) { toast("No Expose Card left"); return; }
-      const me = currentRoom.players.find(p => p.id === myPlayerId);
-      currentRoom.tokens[myPlayerId].expose = left - 1;
-      currentRoom.exposedRounds = currentRoom.exposedRounds || {};
-      currentRoom.exposedRounds[qKey] = { byId: myPlayerId, byName: me?.name || "Someone" };
+      const meName = room.players?.[playerId]?.name || "Someone";
       playTone(130, 0.35, "sawtooth");
-      await saveRoom(currentRoomCode, currentRoom, false);
-    };
+      await store.update(roomCode, {
+        [`tokens.${playerId}.expose`]: left - 1,
+        [`exposedRounds.${qKey}`]: { byId: playerId, byName: meName }
+      });
+    }
 
-    window.castVote = async function(targetName) {
-      if (!currentRoom) return;
-      const qKey = `q${currentRoom.qIndex}`;
-      currentRoom.votes = currentRoom.votes || {};
-      currentRoom.votes[qKey] = currentRoom.votes[qKey] || {};
+    async function castVote(targetName) {
+      if (!room) return;
+      const qKey = `q${room.qIndex}`;
+      if (room.votes?.[qKey]?.[playerId]) return;
       const weight = pendingTokens.double ? 2 : 1;
-      currentRoom.votes[qKey][myPlayerId] = {
-        target: targetName,
-        weight,
-        shield: !!pendingTokens.shield
+      const patch = {
+        [`votes.${qKey}.${playerId}`]: { target: targetName, weight, shield: !!pendingTokens.shield }
       };
-      if (pendingTokens.shield) currentRoom.tokens[myPlayerId].shield = Math.max(0, (currentRoom.tokens[myPlayerId].shield || 1) - 1);
-      if (pendingTokens.double) currentRoom.tokens[myPlayerId].double = Math.max(0, (currentRoom.tokens[myPlayerId].double || 1) - 1);
+      if (pendingTokens.shield) patch[`tokens.${playerId}.shield`] = Math.max(0, (room.tokens?.[playerId]?.shield || 1) - 1);
+      if (pendingTokens.double) patch[`tokens.${playerId}.double`] = Math.max(0, (room.tokens?.[playerId]?.double || 1) - 1);
       pendingVote = targetName;
       pendingTokens = { shield: false, double: false };
       playTone(620, 0.08, "triangle");
-      await saveRoom(currentRoomCode, currentRoom, false);
-    };
+      await store.update(roomCode, patch);
+    }
 
-    window.castSideBet = async function(targetName) {
-      if (!currentRoom) return;
-      const qKey = `q${currentRoom.qIndex}`;
-      currentRoom.sideBets = currentRoom.sideBets || {};
-      currentRoom.sideBets[qKey] = currentRoom.sideBets[qKey] || {};
-      currentRoom.sideBets[qKey][myPlayerId] = targetName;
+    async function castSideBet(targetName) {
+      if (!room) return;
+      const qKey = `q${room.qIndex}`;
       pendingSideBet = targetName;
-      await saveRoom(currentRoomCode, currentRoom, false);
-    };
+      await store.update(roomCode, { [`sideBets.${qKey}.${playerId}`]: targetName });
+    }
 
-    window.sendReaction = async function(emoji) {
-      if (!currentRoom?.options?.reactions) return;
-      currentRoom.lastReaction = { emoji, ts: Date.now() };
-      await saveRoom(currentRoomCode, currentRoom, false);
-    };
+    async function sendReaction(emoji) {
+      if (!room?.options?.reactions) return;
+      await store.update(roomCode, { lastReaction: { emoji, ts: Date.now() } });
+    }
 
     function spawnFloatingEmoji(emoji) {
       const el = document.createElement("div");
       el.textContent = emoji;
       el.className = "float-emoji absolute bottom-20 text-4xl";
       el.style.left = `${15 + Math.random() * 70}%`;
-      document.getElementById("reaction-layer").appendChild(el);
+      $("reaction-layer").appendChild(el);
       setTimeout(() => el.remove(), 1400);
     }
 
-    window.revealQuestion = async function() {
-      if (!currentRoom) return;
-      const qKey = `q${currentRoom.qIndex}`;
-      const roundVotes = currentRoom.votes?.[qKey] || {};
-      const roundBets = currentRoom.sideBets?.[qKey] || {};
+    async function revealQuestion() {
+      if (!room || !isHost()) return;
+      const qKey = `q${room.qIndex}`;
+      const roundVotes = room.votes?.[qKey] || {};
+      const roundBets = room.sideBets?.[qKey] || {};
       const counts = {};
-      for (const v of Object.values(roundVotes)) {
-        counts[v.target] = (counts[v.target] || 0) + (v.weight || 1);
-      }
+      for (const v of Object.values(roundVotes)) counts[v.target] = (counts[v.target] || 0) + (v.weight || 1);
       const winner = Object.entries(counts).sort((a, b) => b[1] - a[1])[0]?.[0] || null;
-      if (winner && currentRoom.options.sidebet) {
+      const patch = { phase: "reveal" };
+      if (winner && room.options.sidebet) {
         for (const [pid, bet] of Object.entries(roundBets)) {
-          if (bet === winner) currentRoom.scores[pid] = (currentRoom.scores[pid] || 0) + 1;
+          if (bet === winner) patch[`scores.${pid}`] = (room.scores?.[pid] || 0) + 1;
         }
       }
-      currentRoom.phase = "reveal";
       playTone(440, 0.25, "sine");
-      await saveRoom(currentRoomCode, currentRoom, false);
-    };
+      await store.update(roomCode, patch);
+    }
 
-    window.nextQuestion = async function() {
-      if (!currentRoom) return;
+    async function nextQuestion() {
+      if (!room || !isHost()) return;
       pendingVote = null;
       pendingSideBet = null;
-      if (currentRoom.qIndex + 1 >= currentRoom.questions.length) {
-        currentRoom.phase = "final";
+      if (room.qIndex + 1 >= room.questions.length) {
+        await store.update(roomCode, { phase: "final" });
       } else {
-        currentRoom.qIndex += 1;
-        currentRoom.phase = "question";
+        await store.update(roomCode, { qIndex: room.qIndex + 1, phase: "question" });
       }
-      await saveRoom(currentRoomCode, currentRoom, false);
-    };
+    }
 
-    function isRoundExposed(room) {
-      const mode = room.options?.exposeMode;
+    function isRoundExposed(r) {
+      const mode = r.options?.exposeMode;
       if (mode === "every") return { exposed: true, label: "Every Round Exposed" };
       if (mode === "cards") {
-        const info = room.exposedRounds?.[`q${room.qIndex}`];
+        const info = r.exposedRounds?.[`q${r.qIndex}`];
         return info ? { exposed: true, label: `Exposed by ${info.byName}` } : { exposed: false, label: "" };
       }
       if (mode === "random") {
-        const exposed = (room.qIndex % 3) === 1;
+        const exposed = (r.qIndex % 3) === 1;
         return { exposed, label: exposed ? "Random Exposed Round" : "" };
       }
       return { exposed: false, label: "" };
     }
 
     function renderLobby() {
-      const r = currentRoom;
-      document.getElementById("room-badge").classList.remove("hidden");
-      document.getElementById("room-badge").classList.add("flex");
-      document.getElementById("room-code-display").textContent = r.code;
-      document.getElementById("lobby-code").textContent = r.code;
-      document.getElementById("lobby-share-url").textContent = shareUrlFor(r.code);
-      document.getElementById("lobby-player-count").textContent = `${r.players.length} joined`;
-      document.getElementById("lobby-players-list").innerHTML = r.players.map(p =>
-        `<div class="rounded-xl bg-zinc-900 border border-zinc-800 px-3 py-2 text-sm flex justify-between"><span>${p.name}</span>${p.isHost ? '<span class="text-amber-400 text-xs font-mono">HOST</span>' : ''}</div>`
-      ).join("");
-      document.getElementById("lobby-mode-badges").innerHTML = [
+      const r = room;
+      const entries = playerEntries();
+      const options = buildOptions(r);
+      $("room-badge").classList.remove("hidden");
+      $("room-badge").classList.add("flex");
+      $("room-code-display").textContent = r.code;
+      $("lobby-code").textContent = r.code;
+      $("lobby-share-url").textContent = shareUrlFor(r.code);
+      $("lobby-player-count").textContent = `${entries.length} joined`;
+      $("lobby-players-list").innerHTML = entries.map(([id, p]) => `
+        <div class="rounded-xl bg-zinc-900 border ${id === playerId ? "border-fuchsia-500/50" : "border-zinc-800"} px-3 py-2 text-sm flex items-center justify-between gap-2">
+          <span class="truncate">${esc(p.name)}${id === playerId ? ' <span class="text-zinc-500 text-xs">(you)</span>' : ""}</span>
+          ${id === r.hostId ? '<span class="text-amber-400 text-xs font-mono">HOST</span>' : ""}
+        </div>`).join("");
+      $("lobby-mode-badges").innerHTML = [
         `<span class="px-2.5 py-1 rounded-full text-xs bg-zinc-800">Spicy: ${r.modeSettings.spicy.toUpperCase()}</span>`,
         `<span class="px-2.5 py-1 rounded-full text-xs bg-zinc-800">Friendship Breaker: ${r.modeSettings.fb.toUpperCase()}</span>`,
         `<span class="px-2.5 py-1 rounded-full text-xs bg-zinc-800">Expose: ${r.options.exposeMode}</span>`
       ].join("");
-      const isHost = r.hostId === myPlayerId;
-      document.getElementById("host-start-area").classList.toggle("hidden", !isHost);
-      document.getElementById("guest-wait-area").classList.toggle("hidden", isHost);
-      document.getElementById("custom-q-box").classList.toggle("hidden", !r.options.customq);
-      const mine = (r.customQuestions || []).filter(x => x.by === myPlayerId).length;
-      document.getElementById("custom-q-count").textContent = `${mine} / 2 submitted`;
-      window.showScreen("screen-lobby");
+      const host = isHost();
+      $("lobby-add-name-box").classList.toggle("hidden", !host);
+      $("lobby-roster-preview").textContent = `Voting buttons (${options.length}): ${options.join(", ")}`;
+      $("host-start-area").classList.toggle("hidden", !host);
+      $("guest-wait-area").classList.toggle("hidden", host);
+      $("custom-q-box").classList.toggle("hidden", !r.options.customq);
+      const mine = (r.customQuestions || []).filter(x => x.by === playerId).length;
+      $("custom-q-count").textContent = `${mine} / 2 submitted`;
+      showScreen("screen-lobby");
     }
 
     function renderModeVote() {
-      const r = currentRoom;
+      const r = room;
       const votes = r.modeVotes || {};
-      const myV = votes[myPlayerId] || {};
+      const myV = votes[playerId] || {};
+      const totalPlayers = Math.max(1, playerCount());
       const cards = [];
       for (const [key, label] of [["spicy","🌶️ Spicy Mode"],["fb","💔 Friendship Breaker"]]) {
         if (r.modeSettings[key] !== "vote") continue;
@@ -901,78 +999,68 @@
         cards.push(`
           <div class="rounded-xl bg-zinc-950 border border-zinc-800 p-4 space-y-2">
             <div class="font-bold">${label}</div>
-            <div class="text-xs text-zinc-400 font-mono">YES votes: ${yes} / ${r.players.length}</div>
+            <div class="text-xs text-zinc-400 font-mono">YES votes: ${yes} / ${totalPlayers}</div>
             <div class="flex gap-2">
               <button onclick="castModeVote('${key}', true)" class="flex-1 rounded-lg py-2 text-xs font-bold ${myV[key]===true?'bg-emerald-500 text-zinc-950':'bg-zinc-800'}">YES</button>
               <button onclick="castModeVote('${key}', false)" class="flex-1 rounded-lg py-2 text-xs font-bold ${myV[key]===false?'bg-rose-500 text-white':'bg-zinc-800'}">NO</button>
             </div>
-          </div>
-        `);
+          </div>`);
       }
-      document.getElementById("mode-vote-cards").innerHTML = cards.join("");
-      document.getElementById("mode-vote-tally").textContent = `${Object.keys(votes).length} / ${r.players.length} voted`;
-      document.getElementById("host-finalize-vote-btn").classList.toggle("hidden", r.hostId !== myPlayerId);
-      window.showScreen("screen-mode-vote");
+      $("mode-vote-cards").innerHTML = cards.join("");
+      $("mode-vote-tally").textContent = `${Object.keys(votes).length} / ${totalPlayers} voted`;
+      $("host-finalize-vote-btn").classList.toggle("hidden", !isHost());
+      showScreen("screen-mode-vote");
     }
 
     function renderQuestion() {
-      const r = currentRoom;
+      const r = room;
       const q = r.questions[r.qIndex];
       const qKey = `q${r.qIndex}`;
       const roundVotes = r.votes?.[qKey] || {};
-      const myVote = roundVotes[myPlayerId]?.target || pendingVote;
-      const myBet = r.sideBets?.[qKey]?.[myPlayerId] || pendingSideBet;
+      const myVote = roundVotes[playerId]?.target || pendingVote;
+      const myBet = r.sideBets?.[qKey]?.[playerId] || pendingSideBet;
+      const options = buildOptions(r);
 
-      document.getElementById("q-counter").textContent = `Q ${r.qIndex + 1} / ${r.questions.length}`;
-      document.getElementById("q-progress-bar").style.width = `${((r.qIndex + 1) / r.questions.length) * 100}%`;
-      document.getElementById("q-badges").innerHTML =
-        `<span class="rounded-full px-2.5 py-0.5 text-xs font-bold uppercase ${q.mode==='fb'?'bg-orange-500/20 text-orange-300':q.mode==='spicy'?'bg-pink-500/20 text-pink-300':'bg-fuchsia-500/20 text-fuchsia-300'}">${q.mode}</span>`;
-      document.getElementById("q-text").textContent = q.q;
+      $("q-counter").textContent = `Q ${r.qIndex + 1} / ${r.questions.length}`;
+      $("q-progress-bar").style.width = `${((r.qIndex + 1) / r.questions.length) * 100}%`;
+      $("q-badges").innerHTML = `<span class="rounded-full px-2.5 py-0.5 text-xs font-bold uppercase ${q.mode==='fb'?'bg-orange-500/20 text-orange-300':q.mode==='spicy'?'bg-pink-500/20 text-pink-300':'bg-fuchsia-500/20 text-fuchsia-300'}">${q.mode}</span>`;
+      $("q-text").textContent = q.q;
 
       const exp = isRoundExposed(r);
-      const expBanner = document.getElementById("expose-banner");
-      expBanner.classList.toggle("hidden", !exp.exposed);
-      document.getElementById("expose-banner-text").textContent = `👁️ ${exp.label}`;
-      if (r.options.exposeMode === "cards") {
-        const totalLeft = Object.values(r.tokens || {}).reduce((s, t) => s + (t.expose || 0), 0);
-        document.getElementById("expose-cards-left").textContent = `${totalLeft} cards left`;
-      } else {
-        document.getElementById("expose-cards-left").textContent = "";
-      }
+      $("expose-banner").classList.toggle("hidden", !exp.exposed);
+      $("expose-banner-text").textContent = `👁️ ${exp.label}`;
+      $("expose-cards-left").textContent = r.options.exposeMode === "cards"
+        ? `${Object.values(r.tokens || {}).reduce((s, t) => s + (t.expose || 0), 0)} cards left` : "";
 
-      document.getElementById("q-options").innerHTML = r.roster.map(name => {
+      $("q-options").innerHTML = options.map(name => {
         const active = myVote === name;
-        return `<button onclick="castVote('${name.replace(/'/g,"\\'")}')" class="w-full text-left rounded-xl px-4 py-3 font-semibold border transition ${active?'bg-fuchsia-500/25 border-fuchsia-400 text-white':'bg-zinc-950 border-zinc-800 hover:border-zinc-600'}">${name}</button>`;
+        return `<button onclick="castVote('${esc(name).replace(/'/g,"\\'")}')" class="w-full text-left rounded-xl px-4 py-3 font-semibold border transition ${active?'bg-fuchsia-500/25 border-fuchsia-400 text-white':'bg-zinc-950 border-zinc-800 hover:border-zinc-600'}">${esc(name)}</button>`;
       }).join("");
 
-      const sbWrap = document.getElementById("sidebet-wrap");
-      sbWrap.classList.toggle("hidden", !r.options.sidebet);
-      document.getElementById("sidebet-options").innerHTML = r.roster.map(name =>
-        `<button onclick="castSideBet('${name.replace(/'/g,"\\'")}')" class="rounded-lg px-2.5 py-1 text-xs border ${myBet===name?'bg-amber-400 text-zinc-950 font-bold border-amber-300':'bg-zinc-950 border-zinc-800 text-zinc-300'}">${name}</button>`
+      $("sidebet-wrap").classList.toggle("hidden", !r.options.sidebet);
+      $("sidebet-options").innerHTML = options.map(name =>
+        `<button onclick="castSideBet('${esc(name).replace(/'/g,"\\'")}')" class="rounded-lg px-2.5 py-1 text-xs border ${myBet===name?'bg-amber-400 text-zinc-950 font-bold border-amber-300':'bg-zinc-950 border-zinc-800 text-zinc-300'}">${esc(name)}</button>`
       ).join("");
 
-      const myTok = r.tokens?.[myPlayerId] || { shield: 0, double: 0, expose: 0 };
-      const shBtn = document.getElementById("token-shield-btn");
-      const dbBtn = document.getElementById("token-double-btn");
-      const exBtn = document.getElementById("expose-card-btn");
-      shBtn.classList.toggle("hidden", !r.options.tokens || myTok.shield <= 0);
-      dbBtn.classList.toggle("hidden", !r.options.tokens || myTok.double <= 0);
-      shBtn.textContent = `🛡️ Shield (${myTok.shield})${pendingTokens.shield ? " ✓" : ""}`;
-      dbBtn.textContent = `✨ 2x Vote (${myTok.double})${pendingTokens.double ? " ✓" : ""}`;
+      const myTok = r.tokens?.[playerId] || { shield: 0, double: 0, expose: 0 };
+      $("token-shield-btn").classList.toggle("hidden", !r.options.tokens || myTok.shield <= 0);
+      $("token-double-btn").classList.toggle("hidden", !r.options.tokens || myTok.double <= 0);
+      $("token-shield-btn").textContent = `🛡️ Shield (${myTok.shield})${pendingTokens.shield ? " ✓" : ""}`;
+      $("token-double-btn").textContent = `✨ 2x Vote (${myTok.double})${pendingTokens.double ? " ✓" : ""}`;
       const canExpose = r.options.exposeMode === "cards" && myTok.expose > 0 && !r.exposedRounds?.[qKey];
-      exBtn.classList.toggle("hidden", !canExpose);
-      exBtn.textContent = `👁️ Play Expose Card (${myTok.expose})`;
+      $("expose-card-btn").classList.toggle("hidden", !canExpose);
+      $("expose-card-btn").textContent = `👁️ Play Expose Card (${myTok.expose})`;
 
       const votedCount = Object.keys(roundVotes).length;
-      document.getElementById("q-waiting-state").classList.toggle("hidden", !myVote);
-      document.getElementById("q-waiting-count").textContent = `${votedCount} / ${r.players.length} voted`;
-      document.getElementById("reactions-bar").classList.toggle("hidden", !r.options.reactions);
-      document.getElementById("host-q-controls").classList.toggle("hidden", r.hostId !== myPlayerId);
-      window.showScreen("screen-question");
+      $("q-waiting-state").classList.toggle("hidden", !myVote);
+      $("q-waiting-count").textContent = `${votedCount} / ${playerCount()} voted`;
+      $("reactions-bar").classList.toggle("hidden", !r.options.reactions);
+      $("host-q-controls").classList.toggle("hidden", !isHost());
+      showScreen("screen-question");
     }
 
     function renderReveal() {
-      const r = currentRoom;
+      const r = room;
       const q = r.questions[r.qIndex];
       const roundVotes = r.votes?.[`q${r.qIndex}`] || {};
       const counts = {};
@@ -980,47 +1068,46 @@
       const sorted = Object.entries(counts).sort((a, b) => b[1] - a[1]);
       const max = sorted[0]?.[1] || 1;
       const topCount = sorted.filter(([, c]) => c === max).length;
-      const isLandslide = sorted.length > 0 && max >= Math.ceil(r.players.length * 0.6) && topCount === 1;
+      const pc = Math.max(1, playerCount());
+      const isLandslide = sorted.length > 0 && max >= Math.ceil(pc * 0.6) && topCount === 1;
 
-      document.getElementById("reveal-q-text").textContent = q.q;
-      document.getElementById("reveal-results-container").innerHTML = sorted.length ? sorted.map(([name, c]) =>
-        `<div class="space-y-1"><div class="flex justify-between text-sm font-semibold"><span>${name}</span><span class="font-mono text-amber-300">${c}</span></div><div class="h-2.5 bg-zinc-950 rounded-full overflow-hidden"><div class="h-full bg-gradient-to-r from-fuchsia-500 to-amber-400" style="width:${Math.round((c/max)*100)}%"></div></div></div>`
+      $("reveal-q-text").textContent = q.q;
+      $("reveal-results-container").innerHTML = sorted.length ? sorted.map(([name, c]) =>
+        `<div class="space-y-1"><div class="flex justify-between text-sm font-semibold"><span>${esc(name)}</span><span class="font-mono text-amber-300">${c}</span></div><div class="h-2.5 bg-zinc-950 rounded-full overflow-hidden"><div class="h-full bg-gradient-to-r from-fuchsia-500 to-amber-400" style="width:${Math.round((c/max)*100)}%"></div></div></div>`
       ).join("") : `<div class="text-sm text-zinc-400">No votes recorded.</div>`;
 
       const exp = isRoundExposed(r);
-      const expBox = document.getElementById("reveal-exposed-breakdown");
       if (exp.exposed) {
-        const nameById = Object.fromEntries(r.players.map(p => [p.id, p.name]));
-        const lines = Object.entries(roundVotes).map(([pid, v]) => `<div>${nameById[pid] || "Player"} → <strong>${v.target}</strong>${v.weight>1?" (2x)":""}</div>`);
-        expBox.innerHTML = `<div class="font-bold uppercase">${exp.label}</div>` + lines.join("");
-        expBox.classList.remove("hidden");
+        const nameById = Object.fromEntries(Object.entries(r.players || {}).map(([id, p]) => [id, p.name]));
+        const lines = Object.entries(roundVotes).map(([pid, v]) => `<div>${esc(nameById[pid] || "Player")} → <strong>${esc(v.target)}</strong>${v.weight>1?" (2x)":""}</div>`);
+        $("reveal-exposed-breakdown").innerHTML = `<div class="font-bold uppercase">${esc(exp.label)}</div>` + lines.join("");
+        $("reveal-exposed-breakdown").classList.remove("hidden");
       } else {
-        expBox.classList.add("hidden");
+        $("reveal-exposed-breakdown").classList.add("hidden");
       }
 
       clearInterval(defendInterval);
-      const timerEl = document.getElementById("defend-timer");
       if (r.options.defend && isLandslide) {
         let secs = 30;
-        timerEl.textContent = `Defend ${sorted[0][0]}: ${secs}s`;
-        timerEl.classList.remove("hidden");
+        $("defend-timer").textContent = `Defend ${sorted[0][0]}: ${secs}s`;
+        $("defend-timer").classList.remove("hidden");
         defendInterval = setInterval(() => {
           secs -= 1;
-          timerEl.textContent = `Defend ${sorted[0][0]}: ${Math.max(0, secs)}s`;
+          $("defend-timer").textContent = `Defend ${sorted[0][0]}: ${Math.max(0, secs)}s`;
           if (secs <= 0) clearInterval(defendInterval);
         }, 1000);
       } else {
-        timerEl.classList.add("hidden");
+        $("defend-timer").classList.add("hidden");
       }
 
-      const isHost = r.hostId === myPlayerId;
-      document.getElementById("host-next-area").classList.toggle("hidden", !isHost);
-      document.getElementById("guest-next-area").classList.toggle("hidden", isHost);
-      window.showScreen("screen-reveal");
+      const host = isHost();
+      $("host-next-area").classList.toggle("hidden", !host);
+      $("guest-next-area").classList.toggle("hidden", host);
+      showScreen("screen-reveal");
     }
 
     function renderFinal() {
-      const r = currentRoom;
+      const r = room;
       const totals = {};
       for (const qVotes of Object.values(r.votes || {})) {
         for (const v of Object.values(qVotes)) totals[v.target] = (totals[v.target] || 0) + (v.weight || 1);
@@ -1029,25 +1116,32 @@
       const publicEnemy = ranked[0]?.[0] || "Nobody";
       const mostTrusted = ranked[ranked.length - 1]?.[0] || "Nobody";
       const topBetter = Object.entries(r.scores || {}).sort((a, b) => b[1] - a[1])[0];
-      const topBetterName = r.players.find(p => p.id === topBetter?.[0])?.name || "Nobody";
+      const topBetterName = r.players?.[topBetter?.[0]]?.name || "Nobody";
 
       const lines = [
         `Public Enemy #1: ${publicEnemy} (${ranked[0]?.[1] || 0} votes)`,
         `Most Trusted: ${mostTrusted}`,
         ...(r.options.sidebet ? [`High Roller: ${topBetterName} (${topBetter?.[1] || 0} pts)`] : [])
       ];
-      document.getElementById("receipt-room").textContent = `Room ${r.code}`;
-      document.getElementById("receipt-awards").innerHTML = lines.map(l => `<div class="py-1 border-b border-zinc-300">${l}</div>`).join("");
-      window.showScreen("screen-final");
+      $("receipt-room").textContent = `Room ${r.code}`;
+      $("receipt-awards").innerHTML = lines.map(l => `<div class="py-1 border-b border-zinc-300">${esc(l)}</div>`).join("");
+      showScreen("screen-final");
     }
 
-    window.copyReceipt = async function() {
+    async function copyReceipt() {
       const text = Array.from(document.querySelectorAll("#receipt-awards > div")).map(d => d.textContent).join("\n");
       try { await navigator.clipboard.writeText(text); toast("Awards copied!"); } catch {}
-    };
+    }
 
-    function handleRoomUpdate(room) {
-      currentRoom = room;
+    function onRoomUpdate(data) {
+      if (!data) { toast("That room no longer exists"); goHome(); return; }
+      room = data;
+      if (!room.players || !room.players[playerId]) {
+        sessionStorage.removeItem("aq_session");
+        $("join-code-input").value = roomCode || "";
+        showScreen("screen-join");
+        return;
+      }
       if (room.lastReaction && room.lastReaction.ts > lastReactionTs) {
         lastReactionTs = room.lastReaction.ts;
         spawnFloatingEmoji(room.lastReaction.emoji);
@@ -1059,30 +1153,43 @@
       else if (room.phase === "final") renderFinal();
     }
 
+    Object.assign(window, {
+      showScreen, goHome, setModeSetting, addFriendTag, removeFriendTag, addLobbyFriend,
+      clearHistory, createRoom, createMissingRoom, joinRoom, copyInviteLink,
+      submitCustomQuestion, startModeVoteOrQuiz, castModeVote, finalizeModeVote,
+      toggleToken, playExposeCard, castVote, castSideBet, sendReaction,
+      revealQuestion, nextQuestion, copyReceipt
+    });
+
     // --- Boot ---
     renderModeButtons();
     renderFriendTags();
-    document.getElementById("bank-badge").textContent = `${QUESTION_BANK.length.toLocaleString()} Qs`;
-    setSyncBanner(
-      firestoreReady ? "Firestore (quiz-5eed5) initialized — ready for multi-phone rooms." : "Firestore unavailable — using local storage.",
-      firestoreReady ? "FIRESTORE" : "LOCAL",
-      firestoreReady
-    );
+    $("bank-badge").textContent = `${QUESTION_BANK.length.toLocaleString()} Qs`;
+    setSyncBanner("Firestore (quiz-5eed5) initialized — ready for multi-phone rooms.", "FIRESTORE", true);
 
-    const urlCode = getRoomFromUrl();
-    if (urlCode) {
-      currentRoomCode = urlCode;
-      document.getElementById("join-code-input").value = urlCode;
-      fetchRoom(urlCode).then(room => {
-        if (room) {
-          subscribeRoom(urlCode);
-          handleRoomUpdate(room);
-        } else {
-          document.getElementById("missing-room-code").textContent = urlCode;
-          window.showScreen("screen-missing-room");
-        }
-      });
-    }
+    $("join-code-input").addEventListener("input", (e) => {
+      e.target.value = e.target.value.toUpperCase().replace(/[^A-Z0-9]/g, "");
+    });
+
+    (async function boot() {
+      const code = (new URLSearchParams(location.search).get("room") || "").toUpperCase();
+      if (!code) return;
+      const saved = loadSession();
+      if (saved && saved.code === code && saved.pid) {
+        try {
+          if (saved.local) useLocalMode("Room created in local browser storage.");
+          const data = await store.get(code);
+          if (data && data.players && data.players[saved.pid]) {
+            playerId = saved.pid;
+            enterRoom(code);
+            return;
+          }
+        } catch (e) { console.error(e); }
+      }
+      $("join-code-input").value = code;
+      showScreen("screen-join");
+      $("join-name-input").focus();
+    })();
   </script>
 </body>
 </html>
