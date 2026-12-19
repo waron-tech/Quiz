@@ -19,6 +19,8 @@
     }
     .pop-in { animation: popIn 0.2s ease-out forwards; }
     .float-emoji { animation: floatUp 1.4s ease-out forwards; }
+    .power-card:disabled { opacity: .49; cursor: not-allowed; }
+    @media (max-width: 360px) { .power-card { font-size: 11px; } }
   </style>
 </head>
 <body class="bg-zinc-950 text-zinc-100 min-h-screen flex flex-col">
@@ -268,17 +270,48 @@
 
       <div id="question-history-slot"></div>
 
+      <div id="round-card-status" class="hidden rounded-2xl border border-sky-500/35 bg-sky-950/45 px-4 py-3 space-y-2 text-sm text-sky-100" role="status" aria-atomic="true">
+        <p id="shield-status" class="hidden break-words"></p>
+        <p id="duel-status" class="hidden break-words"></p>
+        <p id="defend-reset-status" class="hidden break-words"></p>
+      </div>
+      <div id="defend-status" class="hidden rounded-2xl border border-emerald-400/40 bg-emerald-950/60 px-4 py-3 text-emerald-100">
+        <div class="flex items-center justify-between gap-3">
+          <div class="min-w-0">
+            <p class="text-[11px] font-bold uppercase tracking-widest text-emerald-300">Defend Yourself</p>
+            <p id="defend-status-text" class="break-words font-bold" role="status"></p>
+          </div>
+          <span id="defend-clock" class="shrink-0 rounded-lg border border-emerald-500/30 bg-zinc-950/70 px-2.5 py-1 font-mono font-bold" aria-label="Seconds left"></span>
+        </div>
+        <p class="mt-2 text-xs text-emerald-200">Voting is paused. Everyone votes again when time is up.</p>
+      </div>
+
       <div class="rounded-2xl bg-zinc-900 border border-zinc-800 p-6 space-y-4">
         <h2 id="q-text" class="text-xl sm:text-2xl font-bold"></h2>
         <div id="q-options" class="grid gap-2"></div>
 
-        <div class="flex flex-wrap gap-2 pt-2">
-          <button id="token-double-btn" onclick="toggleToken('double')" class="hidden rounded-xl bg-purple-500/20 border border-purple-500/40 text-purple-200 px-3 py-1.5 text-xs font-bold">✨ 2x Vote</button>
-          <button id="expose-card-btn" onclick="playExposeCard()" class="hidden rounded-xl bg-orange-500/20 border border-orange-500/40 text-orange-200 px-3 py-1.5 text-xs font-bold">👁️ Play Expose Card</button>
+        <div id="power-cards" class="rounded-xl border border-zinc-800 bg-zinc-950/70 p-3 space-y-2">
+          <p class="text-xs font-bold uppercase tracking-wider text-zinc-300">Your cards <span class="ml-1 normal-case font-normal tracking-normal text-zinc-400">· one of each per game</span></p>
+          <div class="grid grid-cols-2 sm:grid-cols-3 gap-1.5 text-center">
+            <button id="shield-card-btn" onclick="playPowerCard('shield')" class="power-card rounded-lg border border-sky-500/45 bg-sky-500/15 px-1 py-2 text-xs font-bold text-sky-100">Shield <span class="block text-[10px] font-normal mt-0.5"></span></button>
+            <button id="defend-card-btn" onclick="playPowerCard('defend')" class="power-card rounded-lg border border-emerald-500/45 bg-emerald-500/15 px-1 py-2 text-xs font-bold text-emerald-100">Defend Yourself <span class="block text-[10px] font-normal mt-0.5"></span></button>
+            <button id="duel-card-btn" onclick="playPowerCard('duel')" class="power-card rounded-lg border border-amber-500/45 bg-amber-500/15 px-1 py-2 text-xs font-bold text-amber-100">50:50 <span class="block text-[10px] font-normal mt-0.5"></span></button>
+            <button id="token-double-btn" onclick="toggleToken('double')" class="power-card rounded-lg bg-purple-500/20 border border-purple-500/40 text-purple-200 px-1 py-2 text-xs font-bold">✨ 2x Vote</button>
+            <button id="expose-card-btn" onclick="playExposeCard()" class="power-card rounded-lg bg-orange-500/20 border border-orange-500/40 text-orange-200 px-1 py-2 text-xs font-bold">👁️ Expose Card <span class="block text-[10px] font-normal mt-0.5"></span></button>
+          </div>
+          <details class="text-xs text-zinc-400">
+            <summary class="w-fit cursor-pointer py-1">How cards work</summary>
+            <ul class="mt-1 grid gap-1.5">
+              <li><strong class="text-sky-200">Shield:</strong> take your name off this question. You still vote.</li>
+              <li><strong class="text-emerald-200">Defend Yourself:</strong> pause voting for 20 seconds so you can speak.</li>
+              <li><strong class="text-amber-200">50:50:</strong> draw two eligible names at random. Earlier votes don't affect the draw.</li>
+              <li>Play before results appear, even after voting. Each card makes everyone vote again.</li>
+            </ul>
+          </details>
         </div>
 
         <div id="q-waiting-state" class="rounded-xl bg-zinc-950 border border-emerald-500/30 p-3 text-center text-sm text-emerald-300 font-semibold">
-          <span id="q-waiting-label">Vote now</span> · <span id="q-waiting-count" class="font-mono text-zinc-400"></span>
+          <span id="q-waiting-label">Vote now</span><span id="q-waiting-tally"> · <span id="q-waiting-count" class="font-mono text-zinc-400"></span></span>
         </div>
       </div>
 
@@ -344,7 +377,7 @@
 
   <script type="module">
     import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
-    import { getFirestore, doc, getDocFromServer, onSnapshot, updateDoc, runTransaction } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
+    import { getFirestore, doc, getDocFromServer, onSnapshot, updateDoc, runTransaction, serverTimestamp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
 
     const firebaseConfig = {
       apiKey: "AIzaSyCquldRs14r3p2ltrnoWg2bjjGtOttfzuU",
@@ -1275,6 +1308,8 @@
     let currentRound = null;
     let revealSoundKey = null;
     let pendingVote = null;
+    let pendingCard = null;
+    let defenseTick = null;
     let pendingTokens = { double: false };
     let lastReactionTs = 0;
     let audioCtx = null;
@@ -1320,6 +1355,7 @@
     }
 
     function goHome() {
+      clearTimeout(defenseTick);
       ++subscriptionVersion;
       if (unsubscribe) { unsubscribe(); unsubscribe = null; }
       syncState = "idle";
@@ -1438,6 +1474,7 @@
         questions: [],
         qIndex: 0,
         votes: {},
+        roundCards: {},
         exposedRounds: {},
         lastReaction: null
       };
@@ -1712,13 +1749,95 @@
       finally { starting = false; }
     }
 
+    const DEFEND_MS = 20000;
+    const CARD_TITLES = { shield: "Shield", defend: "Defend Yourself", duel: "50:50" };
+    const getRoundCards = (r, index = r.qIndex) => r.roundCards?.[`q${index}`] || {};
+    const voteVersion = r => getRoundCards(r).version || 0;
+    const roundKey = r => r?.phase === "question" ? `${r.code}:${r.qIndex}:${voteVersion(r)}` : null;
+    const nameKey = name => name.toLowerCase();
+    const isShielded = (cards, name) => (cards.shields || []).some(p => nameKey(p.name) === nameKey(name));
+    const eligibleNames = (r, cards = getRoundCards(r)) => buildOptions(r).filter(n => !isShielded(cards, n));
+    const currentChoices = (r, cards = getRoundCards(r)) => cards.duel?.names || eligibleNames(r, cards);
+    const defenseDeadline = cards => {
+      const start = cards.defense?.startedAt;
+      return (typeof start === "number" ? start : start?.toMillis?.() || 0) + DEFEND_MS;
+    };
+    const defenseRemaining = cards => Math.max(0, defenseDeadline(cards) - Date.now());
+    const hasCard = (r, pid, type) => !!r.players?.[pid] && r.tokens?.[pid]?.[type] !== 0;
+
+    function powerCardBlock(r, pid, type, cards = getRoundCards(r)) {
+      if (!hasCard(r, pid, type)) return "Used";
+      if (defenseRemaining(cards)) return "Voting paused";
+      const eligible = eligibleNames(r, cards);
+      if (type === "duel" && (cards.duel || eligible.length < 2)) return cards.duel ? "Already in play" : "Need 2 names";
+      if (type === "shield") {
+        const name = r.players[pid].name;
+        if (!currentChoices(r, cards).some(n => nameKey(n) === nameKey(name))) return "Not on ballot";
+        const remaining = eligible.filter(n => nameKey(n) !== nameKey(name));
+        if (!remaining.length) return "Need another name";
+      }
+      return "";
+    }
+
+    async function playPowerCard(type) {
+      if (!Object.hasOwn(CARD_TITLES, type) || room?.phase !== "question" || pendingCard) return;
+      if (powerCardBlock(room, playerId, type)) return;
+      const key = roundKey(room), index = room.qIndex, qKey = `q${index}`;
+      const pid = playerId, code = roomCode, request = { type };
+      const usingLocalStore = store === LocalStore;
+      pendingCard = request;
+      renderQuestion();
+      try {
+        const changed = await store.change(code, fresh => {
+          if (roundKey(fresh) !== key || powerCardBlock(fresh, pid, type)) return null;
+          const previousCards = getRoundCards(fresh);
+          const cards = { ...previousCards, version: voteVersion(fresh) + 1 };
+          const by = { id: pid, name: fresh.players[pid].name };
+          if (type === "shield") {
+            cards.shields = [...(cards.shields || []), by];
+            if (cards.duel) {
+              const kept = cards.duel.names.filter(n => !isShielded(cards, n));
+              const other = eligibleNames(fresh, cards).filter(n => !kept.includes(n));
+              cards.duel = other.length >= 2 - kept.length
+                ? { ...cards.duel, names: [...kept, ...shuffle(other).slice(0, 2 - kept.length)] }
+                : null;
+            }
+          } else if (type === "duel") {
+            cards.duel = { ...by, names: shuffle(eligibleNames(fresh, cards)).slice(0, 2) };
+          } else {
+            cards.defense = { ...by, startedAt: usingLocalStore ? Date.now() : serverTimestamp() };
+          }
+          cards.last = type;
+          const patch = {
+            [`roundCards.${qKey}`]: cards,
+            [`votes.${qKey}`]: {},
+            [`tokens.${pid}.${type}`]: 0
+          };
+          // If a vote is voided, its 2x token is returned along with the ballot.
+          for (const [voter, vote] of Object.entries(fresh.votes?.[qKey] || {})) {
+            if (vote.weight === 2) patch[`tokens.${voter}.double`] = 1;
+          }
+          return patch;
+        });
+        if (changed) playTone(190, 0.2, "triangle");
+        else if (roomCode === code) toast("The vote changed. Your card wasn't used.");
+      } catch { if (roomCode === code) toast("Couldn't play your card. Check the room and try again."); }
+      finally {
+        if (pendingCard === request) {
+          pendingCard = null;
+          if (roomCode === code && room?.phase === "question") renderQuestion();
+        }
+      }
+    }
+
     function resetRoundInputs() {
       pendingVote = null;
+      pendingCard = null;
       pendingTokens = { double: false };
     }
 
     function toggleToken(t) {
-      if (room?.phase !== "question" || !room.options?.tokens || pendingVote || t !== "double") return;
+      if (room?.phase !== "question" || defenseRemaining(getRoundCards(room)) || !room.options?.tokens || pendingVote || t !== "double") return;
       const left = room.tokens?.[playerId]?.[t] || 0;
       const qKey = `q${room.qIndex}`;
       if (left <= 0 || room.votes?.[qKey]?.[playerId]) return;
@@ -1727,12 +1846,12 @@
     }
 
     async function playExposeCard() {
-      if (room?.phase !== "question" || room.options.exposeMode !== "cards") return;
-      const index = room.qIndex;
+      if (room?.phase !== "question" || room.options.exposeMode !== "cards" || defenseRemaining(getRoundCards(room))) return;
+      const key = roundKey(room), index = room.qIndex;
       const qKey = `q${index}`;
       try {
         const changed = await store.change(roomCode, fresh => {
-          if (fresh.phase !== "question" || fresh.qIndex !== index || fresh.exposedRounds?.[qKey]) return null;
+          if (roundKey(fresh) !== key || defenseRemaining(getRoundCards(fresh)) || fresh.exposedRounds?.[qKey]) return null;
           const left = fresh.tokens?.[playerId]?.expose || 0;
           if (!left) return null;
           return {
@@ -1745,17 +1864,17 @@
     }
 
     async function castVote(targetName) {
-      if (room?.phase !== "question") return;
-      const index = room.qIndex;
-      const qKey = `q${index}`;
-      if (pendingVote || room.votes?.[qKey]?.[playerId]) return;
+      if (room?.phase !== "question" || defenseRemaining(getRoundCards(room))) return;
+      const key = roundKey(room), qKey = `q${room.qIndex}`;
+      if (pendingVote || pendingCard || room.votes?.[qKey]?.[playerId]) return;
       const pid = playerId, code = roomCode, requested = { ...pendingTokens };
       pendingVote = targetName;
       renderQuestion();
       let voted = false;
       try {
         voted = await store.change(code, fresh => {
-          if (fresh.phase !== "question" || fresh.qIndex !== index || fresh.votes?.[qKey]?.[pid] || !fresh.players?.[pid] || !buildOptions(fresh).includes(targetName)) return null;
+          if (roundKey(fresh) !== key || defenseRemaining(getRoundCards(fresh)) || fresh.votes?.[qKey]?.[pid] ||
+              !fresh.players?.[pid] || !currentChoices(fresh).includes(targetName)) return null;
           const token = fresh.tokens?.[pid] || {};
           const double = fresh.options.tokens && requested.double && token.double > 0;
           const patch = { [`votes.${qKey}.${pid}`]: { target: targetName, weight: double ? 2 : 1 } };
@@ -1767,7 +1886,7 @@
         if (voted) playTone(620, 0.08, "triangle");
       } catch { toast("Vote not saved. Tap again to retry."); }
       finally {
-        if (roomCode === code && room?.phase === "question" && room.qIndex === index) {
+        if (roomCode === code && roundKey(room) === key) {
           if (!voted || room.votes?.[qKey]?.[pid]) pendingVote = null;
           if (room.votes?.[qKey]?.[pid]) pendingTokens = { double: false };
           renderQuestion();
@@ -1887,6 +2006,43 @@
       showScreen("screen-mode-vote");
     }
 
+    function setCardLine(id, text) {
+      const line = $(id);
+      if (line.textContent !== text) line.textContent = text;
+      line.classList.toggle("hidden", !text);
+    }
+
+    function renderPowerCards(r, cards, paused) {
+      const shields = (cards.shields || []).map(p => p.name);
+      const names = new Intl.ListFormat("en-GB").format(shields);
+      setCardLine("shield-status", names ? `🛡️ Shield: ${names} ${shields.length === 1 ? "is" : "are"} off this ballot.` + (cards.last === "shield" ? " Everyone votes again." : "") : "");
+      setCardLine("duel-status", cards.duel ? `⚡ 50:50: ${cards.duel.names.join(" vs ")}.` + (cards.last === "duel" ? " Everyone votes again." : "") : "");
+      const ended = cards.last === "defend" && !paused;
+      setCardLine("defend-reset-status", ended ? "Defence over. Everyone votes again." : "");
+      $("round-card-status").classList.toggle("hidden", !names && !cards.duel && !ended);
+      $("defend-status").classList.toggle("hidden", !paused);
+      if (paused) {
+        const msg = cards.defense.id === playerId ? "Your turn to speak" : `${cards.defense.name} has the floor`;
+        if ($("defend-status-text").textContent !== msg) $("defend-status-text").textContent = msg;
+        const clock = () => {
+          const remaining = defenseRemaining(cards);
+          $("defend-clock").textContent = `${Math.ceil(remaining / 1000)}s`;
+          if (!remaining) {
+            if (room?.phase === "question") renderQuestion();
+            return;
+          }
+          defenseTick = setTimeout(clock, ((remaining - 1) % 1000) + 1);
+        };
+        defenseTick = setTimeout(clock, 0);
+      }
+      for (const type of Object.keys(CARD_TITLES)) {
+        const button = $(`${type}-card-btn`);
+        const block = powerCardBlock(r, playerId, type, cards);
+        button.disabled = !!block || !!pendingCard;
+        button.querySelector("span").textContent = pendingCard?.type === type ? "Playing…" : block || "Ready";
+      }
+    }
+
     function renderQuestion() {
       const r = room;
       const q = r.questions[r.qIndex];
@@ -1894,7 +2050,11 @@
       const roundVotes = r.votes?.[qKey] || {};
       const confirmedVote = roundVotes[playerId]?.target;
       const myVote = confirmedVote || pendingVote;
-      const options = buildOptions(r);
+      const cards = getRoundCards(r);
+      const paused = defenseRemaining(cards) > 0;
+      const options = currentChoices(r, cards);
+      clearTimeout(defenseTick);
+      renderPowerCards(r, cards, paused);
 
       $("q-counter").textContent = `Q ${r.qIndex + 1} / ${r.questions.length}`;
       $("q-progress-bar").style.width = `${((r.qIndex + 1) / r.questions.length) * 100}%`;
@@ -1924,17 +2084,22 @@
         const active = myVote === btn.textContent;
         btn.className = `w-full text-left rounded-xl px-4 py-3 font-semibold border transition ${active ? "bg-fuchsia-500/25 border-fuchsia-400 text-white" : "bg-zinc-950 border-zinc-800"}`;
         btn.setAttribute("aria-pressed", String(active));
+        btn.disabled = paused || !!myVote || !!pendingCard;
+        btn.classList.toggle("opacity-50", paused);
       }
       const myTok = r.tokens?.[playerId] || { double: 0, expose: 0 };
       $("token-double-btn").classList.toggle("hidden", !r.options.tokens || myTok.double <= 0 || !!confirmedVote);
+      $("token-double-btn").disabled = paused || !!myVote || !!pendingCard;
+      $("expose-card-btn").disabled = paused || !!pendingCard;
       $("token-double-btn").textContent = `✨ 2x Vote (${myTok.double})${pendingTokens.double ? " ✓" : ""}`;
       const canExpose = r.options.exposeMode === "cards" && myTok.expose > 0 && !r.exposedRounds?.[qKey];
       $("expose-card-btn").classList.toggle("hidden", !canExpose);
       $("expose-card-btn").textContent = `👁️ Play Expose Card (${myTok.expose})`;
 
       const votedCount = Object.keys(roundVotes).length;
-      $("q-waiting-label").textContent = confirmedVote ? "✓ Vote locked in" : pendingVote ? "Saving vote…" : "Vote now";
+      $("q-waiting-label").textContent = paused ? "Voting paused" : confirmedVote ? "✓ Vote locked in" : pendingVote ? "Saving vote…" : cards.version ? "Vote again" : "Vote now";
       $("q-waiting-count").textContent = `${votedCount} / ${playerCount()} voted`;
+      $("q-waiting-tally").classList.toggle("hidden", paused);
       $("reactions-bar").classList.toggle("hidden", !r.options.reactions);
       renderResultsHistory(r, $("question-history-slot"));
       showScreen("screen-question");
@@ -2057,8 +2222,9 @@
       if (!data) { goHome(); toast("That room no longer exists."); return; }
       const previous = room;
       room = data;
-      const key = room.phase === "question" ? `${room.code}:${room.qIndex}` : null;
+      const key = roundKey(room);
       if (key !== currentRound) {
+        clearTimeout(defenseTick);
         currentRound = key;
         resetRoundInputs();
       }
@@ -2094,7 +2260,7 @@
       showScreen, goHome, setModeSetting, addFriendTag, removeFriendTag, addLobbyFriend,
       clearHistory, createRoom, joinRoom, copyInviteLink,
       submitCustomQuestion, startModeVoteOrQuiz, castModeVote, finalizeModeVote,
-      toggleToken, playExposeCard, castVote, sendReaction,
+      toggleToken, playExposeCard, playPowerCard, castVote, sendReaction,
       nextQuestion, copyReceipt
     });
 
