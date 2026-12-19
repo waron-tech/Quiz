@@ -1,0 +1,905 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Dabble Treble Christmas Quiz</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;600;700&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
+  <style>
+    body { font-family: 'Space Grotesk', sans-serif; }
+    .font-mono { font-family: 'JetBrains Mono', monospace; }
+    .hide-scroll::-webkit-scrollbar { display: none; }
+    .hide-scroll { -ms-overflow-style: none; scrollbar-width: none; }
+    @keyframes popIn {
+      0% { transform: scale(0.95); opacity: 0; }
+      100% { transform: scale(1); opacity: 1; }
+    }
+    .pop-in { animation: popIn 0.25s ease-out forwards; }
+  </style>
+</head>
+<body class="bg-zinc-950 text-zinc-100 min-h-screen flex flex-col">
+
+  <!-- Top Bar -->
+  <header class="border-b border-zinc-800 bg-zinc-950/90 backdrop-blur sticky top-0 z-30">
+    <div class="max-w-xl mx-auto px-4 py-3 flex items-center justify-between">
+      <div class="flex items-center gap-2">
+        <span class="inline-flex h-8 w-8 items-center justify-center rounded-lg bg-gradient-to-br from-fuchsia-500 to-amber-400 text-zinc-950 font-bold text-lg">🎄</span>
+        <span class="font-bold tracking-tight text-base sm:text-lg">Dabble Treble Christmas Quiz</span>
+      </div>
+      <div id="room-badge" class="hidden items-center gap-2 bg-zinc-900 border border-zinc-700 px-3 py-1 rounded-full text-xs font-mono">
+        <span class="text-zinc-400">ROOM:</span>
+        <span id="room-code-display" class="text-amber-400 font-bold tracking-widest">----</span>
+      </div>
+    </div>
+  </header>
+
+  <!-- Main Container -->
+  <main class="flex-1 max-w-xl w-full mx-auto px-4 py-6 flex flex-col">
+
+    <!-- MODE BANNER (Shows if using Local Demo Mode vs Firebase Live Sync) -->
+    <div id="sync-banner" class="hidden mb-4 rounded-xl border border-amber-500/40 bg-amber-500/10 px-4 py-2.5 text-xs text-amber-200">
+      <strong>Local Demo Mode:</strong> <span id="sync-banner-text">Firebase config missing.</span>
+    </div>
+
+    <!-- SCREEN 1: HOME -->
+    <section id="screen-home" class="pop-in flex-1 flex flex-col justify-center gap-6 py-4">
+      <div class="text-center space-y-3">
+        <span class="inline-block rounded-full bg-fuchsia-500/15 border border-fuchsia-500/30 px-3 py-1 text-xs font-semibold text-fuchsia-300 uppercase tracking-wider">Dabble Treble Christmas Quiz</span>
+        <h1 class="text-4xl sm:text-5xl font-bold tracking-tight bg-gradient-to-r from-white via-fuchsia-200 to-amber-200 bg-clip-text text-transparent">
+          Who is getting exposed today?
+        </h1>
+        <p class="text-zinc-400 text-sm sm:text-base max-w-md mx-auto">
+          Everyone plays at the same time. The second the last person answers, the live poll results drop on every phone.
+        </p>
+      </div>
+
+      <div class="grid gap-3">
+        <button onclick="showScreen('screen-host-setup')" class="w-full rounded-2xl bg-gradient-to-r from-fuchsia-500 to-pink-500 hover:from-fuchsia-400 hover:to-pink-400 text-white font-bold py-4 px-6 shadow-lg shadow-fuchsia-500/20 transition text-lg">
+          👑 Host a Room
+        </button>
+        <button onclick="showScreen('screen-join')" class="w-full rounded-2xl bg-zinc-900 hover:bg-zinc-800 border border-zinc-700 text-white font-bold py-4 px-6 transition text-lg">
+          🎟️ Join with Room Code
+        </button>
+      </div>
+
+      <div class="text-center text-xs text-zinc-500">
+        Made for group chats, pre-drinks &amp; chaos
+      </div>
+    </section>
+
+    <!-- SCREEN 2: HOST SETUP -->
+    <section id="screen-host-setup" class="hidden pop-in space-y-5">
+      <button onclick="showScreen('screen-home')" class="text-xs text-zinc-400 hover:text-white flex items-center gap-1">← Back</button>
+      <div>
+        <h2 class="text-2xl font-bold">Set Up Your Squad</h2>
+        <p class="text-sm text-zinc-400">Add your friends' names so they appear as voting buttons.</p>
+      </div>
+
+      <div class="space-y-2">
+        <label class="text-xs font-semibold uppercase tracking-wider text-zinc-400">Your Name (Host)</label>
+        <input id="host-name-input" type="text" placeholder="e.g. Alex" class="w-full rounded-xl bg-zinc-900 border border-zinc-700 px-4 py-3 text-white focus:outline-none focus:border-fuchsia-500" />
+      </div>
+
+      <div class="space-y-2">
+        <label class="text-xs font-semibold uppercase tracking-wider text-zinc-400">Friends' Names (for voting options)</label>
+        <div class="flex gap-2">
+          <input id="friend-name-input" type="text" placeholder="Type a name & press Add" onkeydown="if(event.key==='Enter'){addFriendTag();}" class="flex-1 rounded-xl bg-zinc-900 border border-zinc-700 px-4 py-3 text-white focus:outline-none focus:border-fuchsia-500" />
+          <button onclick="addFriendTag()" class="rounded-xl bg-zinc-800 hover:bg-zinc-700 border border-zinc-600 px-4 font-semibold text-sm">Add</button>
+        </div>
+        <div id="friend-tags" class="flex flex-wrap gap-2 pt-2"></div>
+      </div>
+
+      <div class="space-y-2">
+        <label class="text-xs font-semibold uppercase tracking-wider text-zinc-400">How many questions?</label>
+        <select id="question-count-select" class="w-full rounded-xl bg-zinc-900 border border-zinc-700 px-4 py-3 text-white focus:outline-none focus:border-fuchsia-500">
+          <option value="50" selected>Full Chaos — All 50 Questions</option>
+          <option value="25">Half Game — 25 Questions (Unhinged Mix)</option>
+          <option value="15">Quick Round — 15 Questions</option>
+        </select>
+      </div>
+
+      <p id="host-error" class="hidden text-sm text-rose-400 font-semibold"></p>
+
+      <button id="create-room-btn" onclick="createRoom()" class="w-full rounded-2xl bg-gradient-to-r from-fuchsia-500 to-amber-400 text-zinc-950 font-bold py-4 text-lg shadow-lg transition hover:opacity-95 disabled:opacity-50">
+        Create Room &amp; Get Code →
+      </button>
+    </section>
+
+    <!-- SCREEN 3: JOIN ROOM -->
+    <section id="screen-join" class="hidden pop-in space-y-5">
+      <button onclick="showScreen('screen-home')" class="text-xs text-zinc-400 hover:text-white flex items-center gap-1">← Back</button>
+      <div>
+        <h2 class="text-2xl font-bold">Join a Room</h2>
+        <p class="text-sm text-zinc-400">Enter the 4-letter code from your group chat.</p>
+      </div>
+
+      <div class="space-y-2">
+        <label class="text-xs font-semibold uppercase tracking-wider text-zinc-400">Room Code</label>
+        <input id="join-code-input" type="text" maxlength="4" placeholder="K9X2" class="w-full rounded-xl bg-zinc-900 border border-zinc-700 px-4 py-3 text-white font-mono text-2xl tracking-widest uppercase text-center focus:outline-none focus:border-fuchsia-500" />
+      </div>
+
+      <div class="space-y-2">
+        <label class="text-xs font-semibold uppercase tracking-wider text-zinc-400">Your Name</label>
+        <input id="join-name-input" type="text" placeholder="e.g. Sam" onkeydown="if(event.key==='Enter'){joinRoom();}" class="w-full rounded-xl bg-zinc-900 border border-zinc-700 px-4 py-3 text-white focus:outline-none focus:border-fuchsia-500" />
+      </div>
+
+      <p id="join-error" class="hidden text-sm text-rose-400 font-semibold"></p>
+
+      <button id="join-room-btn" onclick="joinRoom()" class="w-full rounded-2xl bg-fuchsia-500 hover:bg-fuchsia-400 text-white font-bold py-4 text-lg transition disabled:opacity-50">
+        Enter Lobby →
+      </button>
+    </section>
+
+    <!-- SCREEN 4: LOBBY -->
+    <section id="screen-lobby" class="hidden pop-in space-y-6">
+      <div class="rounded-2xl bg-zinc-900 border border-zinc-800 p-6 text-center space-y-2">
+        <div class="text-xs font-semibold uppercase tracking-widest text-zinc-400">Share this code</div>
+        <div id="lobby-code" class="text-5xl font-mono font-bold tracking-[0.2em] text-amber-400">----</div>
+        <button onclick="copyRoomInvite()" class="mt-2 inline-flex items-center gap-1.5 rounded-full bg-zinc-800 hover:bg-zinc-700 px-4 py-1.5 text-xs font-semibold text-zinc-200 transition">
+          📋 Copy Invite Link &amp; Code
+        </button>
+      </div>
+
+      <div class="space-y-3">
+        <div class="flex items-center justify-between">
+          <h3 class="font-bold text-sm uppercase tracking-wider text-zinc-400">Players in Lobby</h3>
+          <span id="lobby-player-count" class="text-xs font-mono bg-zinc-800 px-2 py-0.5 rounded-full text-fuchsia-300">0 joined</span>
+        </div>
+        <div id="lobby-players-list" class="grid grid-cols-2 gap-2"></div>
+      </div>
+
+      <div id="host-start-area" class="hidden space-y-2">
+        <button onclick="startQuiz()" class="w-full rounded-2xl bg-gradient-to-r from-emerald-400 to-teal-400 text-zinc-950 font-bold py-4 text-lg shadow-lg transition hover:opacity-95">
+          🚀 Start Quiz for Everyone
+        </button>
+      </div>
+      <div id="guest-wait-area" class="hidden text-center text-sm text-zinc-400 bg-zinc-900/60 border border-zinc-800 rounded-xl p-4">
+        Waiting for the host to start the quiz...
+      </div>
+    </section>
+
+    <!-- SCREEN 5: LIVE QUESTION -->
+    <section id="screen-question" class="hidden pop-in space-y-5 flex-1 flex flex-col">
+      <div class="space-y-2">
+        <div class="flex items-center justify-between text-xs font-semibold">
+          <span id="q-section-badge" class="rounded-full bg-fuchsia-500/20 text-fuchsia-300 px-3 py-1">Section 1</span>
+          <span id="q-counter" class="text-zinc-400 font-mono">Q 1 / 50</span>
+        </div>
+        <div class="h-2 w-full bg-zinc-800 rounded-full overflow-hidden">
+          <div id="q-progress-bar" class="h-full bg-gradient-to-r from-fuchsia-500 to-amber-400 transition-all duration-300" style="width: 2%"></div>
+        </div>
+      </div>
+
+      <div class="rounded-2xl bg-zinc-900 border border-zinc-800 p-6 space-y-5 shadow-xl">
+        <h2 id="q-text" class="text-xl sm:text-2xl font-bold leading-snug">Loading question...</h2>
+
+        <div id="q-options" class="grid gap-2.5"></div>
+
+        <div id="q-text-area-wrap" class="hidden space-y-3">
+          <textarea id="q-text-input" rows="3" maxlength="280" placeholder="Type your brutally honest answer..." class="w-full rounded-xl bg-zinc-950 border border-zinc-700 p-3 text-white focus:outline-none focus:border-fuchsia-500"></textarea>
+          <button onclick="submitTextAnswer()" class="w-full rounded-xl bg-fuchsia-500 hover:bg-fuchsia-400 text-white font-bold py-3 transition">
+            Lock In Answer
+          </button>
+        </div>
+
+        <div id="q-waiting-state" class="hidden rounded-xl bg-zinc-950/80 border border-emerald-500/30 p-4 text-center space-y-2">
+          <div class="text-emerald-400 font-bold text-sm">✓ Answer locked in!</div>
+          <div id="q-waiting-count" class="text-xs text-zinc-400 font-mono">Waiting for others...</div>
+        </div>
+      </div>
+
+      <div class="mt-auto space-y-3 pt-2">
+        <div class="flex items-center justify-between text-xs text-zinc-400">
+          <span id="answered-status" class="font-mono">0 / 0 answered</span>
+          <span id="host-controls" class="hidden flex gap-2">
+            <button onclick="forceRevealPoll()" class="rounded-lg bg-amber-500/20 hover:bg-amber-500/30 border border-amber-500/40 text-amber-300 px-3 py-1 font-semibold transition">
+              Force Reveal Poll
+            </button>
+          </span>
+        </div>
+      </div>
+    </section>
+
+    <!-- SCREEN 6: LIVE POLL REVEAL -->
+    <section id="screen-reveal" class="hidden pop-in space-y-5 flex-1 flex flex-col">
+      <div class="text-center space-y-1">
+        <span class="inline-block rounded-full bg-amber-500/20 text-amber-300 px-3 py-0.5 text-xs font-bold uppercase tracking-wider">Poll Results</span>
+        <h2 id="reveal-q-text" class="text-lg sm:text-xl font-bold leading-snug pt-1"></h2>
+      </div>
+
+      <div id="reveal-results-container" class="space-y-2.5 bg-zinc-900 border border-zinc-800 rounded-2xl p-5"></div>
+
+      <div class="mt-auto pt-4">
+        <button id="host-next-btn" onclick="nextQuestion()" class="hidden w-full rounded-2xl bg-gradient-to-r from-fuchsia-500 to-amber-400 text-zinc-950 font-bold py-4 text-lg shadow-lg transition hover:opacity-95">
+          Next Question →
+        </button>
+        <div id="guest-next-wait" class="hidden text-center text-sm text-zinc-400 bg-zinc-900/60 border border-zinc-800 rounded-xl p-3">
+          Waiting for host to move to the next question...
+        </div>
+      </div>
+    </section>
+
+    <!-- SCREEN 7: FINAL RECEIPT -->
+    <section id="screen-final" class="hidden pop-in space-y-6">
+      <div class="rounded-2xl bg-zinc-100 text-zinc-950 p-6 font-mono shadow-2xl space-y-4">
+        <div class="text-center border-b-2 border-dashed border-zinc-400 pb-4">
+          <div class="text-xs tracking-widest uppercase text-zinc-500">Official Receipt</div>
+          <h2 class="text-xl font-bold tracking-tight mt-1">DABBLE TREBLE CHRISTMAS QUIZ</h2>
+          <div id="receipt-date" class="text-xs text-zinc-500 mt-1"></div>
+        </div>
+
+        <div id="receipt-awards" class="space-y-3 text-sm"></div>
+
+        <div class="border-t-2 border-dashed border-zinc-400 pt-4 text-center text-xs text-zinc-500">
+          THANK YOU FOR RUINING THIS FRIENDSHIP
+        </div>
+      </div>
+
+      <div class="grid gap-3">
+        <button onclick="copyFinalReceipt()" class="w-full rounded-2xl bg-emerald-500 hover:bg-emerald-400 text-zinc-950 font-bold py-3.5 transition">
+          📋 Copy Receipt for WhatsApp / iMessage
+        </button>
+        <button onclick="playAgain()" class="w-full rounded-2xl bg-zinc-800 hover:bg-zinc-700 text-white font-semibold py-3.5 transition">
+          Play Again
+        </button>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- Toast -->
+  <div id="toast" class="hidden fixed bottom-6 left-1/2 -translate-x-1/2 z-50 rounded-full bg-zinc-100 text-zinc-950 px-4 py-2 text-sm font-semibold shadow-xl"></div>
+
+  <script type="module">
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
+    import { getFirestore, doc, setDoc, getDoc, onSnapshot, updateDoc } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
+
+    const firebaseConfig = {
+      apiKey: "AIzaSyCquldRs14r3p2ltrnoWg2bjjGtOttfzuU",
+      authDomain: "quiz-5eed5.firebaseapp.com",
+      projectId: "quiz-5eed5",
+      storageBucket: "quiz-5eed5.firebasestorage.app",
+      messagingSenderId: "837466842109",
+      appId: "1:837466842109:web:5a84bfabf2c58919746f94"
+    };
+
+    let db = null;
+    try {
+      const app = initializeApp(firebaseConfig);
+      db = getFirestore(app);
+    } catch (err) {
+      console.error("Firebase failed to start", err);
+    }
+
+    const ALL_QUESTIONS = [
+      { section: "1. The Basics", type: "text", q: "If our friendship group were a reality TV show, what would the title be?" },
+      { section: "1. The Basics", type: "friend", q: "Who is the unofficial main character of this group (whether they admit it or not)?" },
+      { section: "1. The Basics", type: "friend", q: "Who is most likely to survive the longest in a zombie apocalypse?" },
+      { section: "1. The Basics", type: "friend", q: "Who dies first in the zombie apocalypse because they tried to pet a zombie dog?" },
+      { section: "1. The Basics", type: "mc", q: "Be honest: how often do you mute the group chat?", options: ["Never, I have FOMO", "Only when asleep/working", "Muted since 2024", "Wait, we have a group chat?"] },
+      { section: "2. Most Likely To", type: "friend", q: "Who is most likely to accidentally join a cult because they were 'just being polite'?" },
+      { section: "2. Most Likely To", type: "friend", q: "Who is most likely to cancel plans 10 minutes before they start (and still be forgiven)?" },
+      { section: "2. Most Likely To", type: "friend", q: "Who is most likely to go viral on TikTok for something completely unintentional?" },
+      { section: "2. Most Likely To", type: "friend", q: "Who replies to a text in their head and forgets to hit send for 3 business days?" },
+      { section: "2. Most Likely To", type: "friend", q: "Who is most likely to become mysteriously rich and not tell anyone how?" },
+      { section: "2. Most Likely To", type: "friend", q: "Who is most likely to get married in Vegas on a random Tuesday?" },
+      { section: "2. Most Likely To", type: "friend", q: "Who is most likely to start a podcast that lasts exactly 2 episodes?" },
+      { section: "2. Most Likely To", type: "friend", q: "Who is most likely to cry over a mildly sad dog commercial?" },
+      { section: "3. Group Lore", type: "friend", q: "Who is the official 'group therapist'?" },
+      { section: "3. Group Lore", type: "friend", q: "Who is the official 'instigator' who loves watching drama unfold?" },
+      { section: "3. Group Lore", type: "friend", q: "Who has the worst taste in romantic partners?" },
+      { section: "3. Group Lore", type: "friend", q: "Who is always running at least 20 minutes late with a wildly specific excuse?" },
+      { section: "3. Group Lore", type: "text", q: "What is the most chaotic group moment that still lives rent-free in your head?" },
+      { section: "3. Group Lore", type: "friend", q: "Who is the safest person to call at 3 AM if you need help hiding a body?" },
+      { section: "3. Group Lore", type: "friend", q: "Who would accidentally leave the body in the middle of the road?" },
+      { section: "4. Fully Unhinged", type: "friend", q: "Who is most likely to fake their own death just to get out of plans they RSVP'd 'yes' to?" },
+      { section: "4. Fully Unhinged", type: "friend", q: "If we all got arrested on a group trip, who is snitching before the handcuffs are even on?" },
+      { section: "4. Fully Unhinged", type: "friend", q: "Who leaves a 1-star review because the waiter 'had weird vibes'?" },
+      { section: "4. Fully Unhinged", type: "friend", q: "Whose Notes app would cause the biggest scandal if leaked to the group chat?" },
+      { section: "4. Fully Unhinged", type: "friend", q: "Who is most likely to get banned for life from a pub, casino, or theme park (and still think they were right)?" },
+      { section: "4. Fully Unhinged", type: "friend", q: "Who would accidentally start a fistfight in a supermarket meal deal aisle?" },
+      { section: "4. Fully Unhinged", type: "friend", q: "Who texts their ex at 2 AM with a 4-minute voice note and blames Mercury in retrograde?" },
+      { section: "4. Fully Unhinged", type: "friend", q: "Who is the absolute LAST person you'd let hold your unlocked phone for 5 minutes?" },
+      { section: "5. Nights Out", type: "friend", q: "Who disappears on a night out and reappears 2 hours later with a new best friend?" },
+      { section: "5. Nights Out", type: "friend", q: "Who says 'I'm just having one quiet drink' and is closing down the bar at 4 AM?" },
+      { section: "5. Nights Out", type: "friend", q: "Who takes over the aux cord and immediately ruins the vibe?" },
+      { section: "5. Nights Out", type: "friend", q: "Who should NEVER be put in charge of booking the Airbnb or flights?" },
+      { section: "5. Nights Out", type: "friend", q: "Who is most likely to miss their flight because they stopped for an iced coffee?" },
+      { section: "5. Nights Out", type: "friend", q: "Who cries on the dance floor or in the Uber home?" },
+      { section: "6. Life Choices", type: "friend", q: "Who spends £80 on Uber Eats when there is a literal full fridge of food?" },
+      { section: "6. Life Choices", type: "friend", q: "Who is most likely to fall for a blatantly obvious crypto scam?" },
+      { section: "6. Life Choices", type: "friend", q: "Who sends a 'should I buy this?' screenshot and buys it before anyone replies?" },
+      { section: "6. Life Choices", type: "friend", q: "Who is most likely to quit their job to become a 'full-time influencer'?" },
+      { section: "6. Life Choices", type: "friend", q: "Who has the most unhinged screen time report every Sunday morning?" },
+      { section: "7. Hypotheticals", type: "friend", q: "If we all got stranded on a desert island, who gets voted off first?" },
+      { section: "7. Hypotheticals", type: "friend", q: "If we were in a horror movie, who walks toward the creepy noise in the basement to 'just check it out'?" },
+      { section: "7. Hypotheticals", type: "friend", q: "If we swapped lives for a week, whose life would be the hardest to survive?" },
+      { section: "7. Hypotheticals", type: "friend", q: "If we started a band, who goes solo after one gig and never speaks to us again?" },
+      { section: "7. Hypotheticals", type: "friend", q: "If we all got matching tattoos, who chickens out the second the needle starts buzzing?" },
+      { section: "7. Hypotheticals", type: "friend", q: "Who would be the worst person to be stuck in a broken lift with for 6 hours?" },
+      { section: "8. Final Verdict", type: "friend", q: "Who is secretly the glue holding this whole group together?" },
+      { section: "8. Final Verdict", type: "friend", q: "Who will still be sending cursed memes to this group chat at age 85?" },
+      { section: "8. Final Verdict", type: "mc", q: "Be honest: how would you rate this friendship group?", options: ["10/10, would ruin again", "Solid 7, needs therapy", "It's basically a hostage situation", "No comment (on legal advice)"] },
+      { section: "8. Final Verdict", type: "text", q: "Describe this friendship group in exactly three words." },
+      { section: "8. Final Verdict", type: "friend", q: "Final verdict: who got exposed the hardest today?" }
+    ];
+
+    /* ---------------- Helpers ---------------- */
+    const $ = (id) => document.getElementById(id);
+    const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+    const randId = () => Math.random().toString(36).slice(2, 10);
+    const CODE_CHARS = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789";
+    const makeCode = () => Array.from({ length: 4 }, () => CODE_CHARS[Math.floor(Math.random() * CODE_CHARS.length)]).join("");
+    const withTimeout = (p, ms = 8000) => Promise.race([p, new Promise((_, rej) => setTimeout(() => rej(new Error("timeout")), ms))]);
+
+    let toastTimer = null;
+    function toast(msg) {
+      const t = $("toast");
+      t.textContent = msg;
+      t.classList.remove("hidden");
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => t.classList.add("hidden"), 2200);
+    }
+
+    async function copyText(text) {
+      try {
+        await navigator.clipboard.writeText(text);
+      } catch {
+        const ta = document.createElement("textarea");
+        ta.value = text;
+        document.body.appendChild(ta);
+        ta.select();
+        document.execCommand("copy");
+        ta.remove();
+      }
+    }
+
+    /* ---------------- Storage: Firebase live sync, with a same-device fallback ---------------- */
+    const FireStore = {
+      async get(code) { const s = await withTimeout(getDoc(doc(db, "rooms", code))); return s.exists() ? s.data() : null; },
+      set(code, data) { return withTimeout(setDoc(doc(db, "rooms", code), data)); },
+      update(code, patch) { return updateDoc(doc(db, "rooms", code), patch); },
+      submitAnswer(code, qi, pid, value) {
+        return withTimeout(setDoc(
+          doc(db, "rooms", code),
+          { answers: { ["q" + qi]: { [pid]: value } } },
+          { merge: true }
+        ));
+      },
+      subscribe(code, cb) {
+        return onSnapshot(doc(db, "rooms", code), (s) => cb(s.exists() ? s.data() : null), (err) => {
+          console.error(err);
+          toast("Lost connection to the room");
+        });
+      }
+    };
+
+    function setPath(obj, path, value) {
+      const parts = path.split(".");
+      let o = obj;
+      for (let i = 0; i < parts.length - 1; i++) {
+        if (typeof o[parts[i]] !== "object" || o[parts[i]] === null) o[parts[i]] = {};
+        o = o[parts[i]];
+      }
+      o[parts[parts.length - 1]] = value;
+    }
+
+    const LocalStore = {
+      key: (code) => `srl_room_${code}`,
+      async get(code) { const raw = localStorage.getItem(this.key(code)); return raw ? JSON.parse(raw) : null; },
+      async set(code, data) { localStorage.setItem(this.key(code), JSON.stringify(data)); window.dispatchEvent(new CustomEvent("srl-local", { detail: code })); },
+      async update(code, patch) {
+        const d = (await this.get(code)) || {};
+        for (const [k, v] of Object.entries(patch)) setPath(d, k, v);
+        await this.set(code, d);
+      },
+      async submitAnswer(code, qi, pid, value) {
+        await this.update(code, { [`answers.q${qi}.${pid}`]: value });
+      },
+      subscribe(code, cb) {
+        const onStorage = (e) => { if (e.key === this.key(code)) cb(e.newValue ? JSON.parse(e.newValue) : null); };
+        const onLocal = (e) => { if (e.detail === code) this.get(code).then(cb); };
+        window.addEventListener("storage", onStorage);
+        window.addEventListener("srl-local", onLocal);
+        this.get(code).then(cb);
+        return () => { window.removeEventListener("storage", onStorage); window.removeEventListener("srl-local", onLocal); };
+      }
+    };
+
+    let store = db ? FireStore : LocalStore;
+    if (!db) useLocalMode("Firebase couldn't start, so rooms only sync between tabs on this device.");
+
+    function useLocalMode(reason) {
+      store = LocalStore;
+      $("sync-banner-text").textContent = reason;
+      $("sync-banner").classList.remove("hidden");
+    }
+
+    /* ---------------- State ---------------- */
+    let friends = [];
+    let roomCode = null;
+    let playerId = null;
+    let room = null;
+    let unsubscribe = null;
+    let renderedQuestionKey = null;
+    let autoRevealSent = null;
+
+    const SCREENS = ["screen-home", "screen-host-setup", "screen-join", "screen-lobby", "screen-question", "screen-reveal", "screen-final"];
+    let currentScreen = "screen-home";
+
+    function showScreen(id) {
+      if (currentScreen === id) return;
+      currentScreen = id;
+      SCREENS.forEach((s) => $(s).classList.add("hidden"));
+      const el = $(id);
+      el.classList.remove("hidden");
+      el.classList.remove("pop-in");
+      void el.offsetWidth;
+      el.classList.add("pop-in");
+      window.scrollTo({ top: 0 });
+    }
+
+    const isHost = () => room && room.hostId === playerId;
+    const playerCount = () => (room ? Object.keys(room.players || {}).length : 0);
+    const currentQuestion = () => (room ? ALL_QUESTIONS[room.qList[room.current]] : null);
+    const answersFor = (i) => (room && room.answers && room.answers["q" + i]) || {};
+
+    /* ---------------- Host setup ---------------- */
+    function renderFriendTags() {
+      $("friend-tags").innerHTML = friends.map((f, i) => `
+        <span class="inline-flex items-center gap-1.5 rounded-full bg-fuchsia-500/15 border border-fuchsia-500/30 px-3 py-1 text-sm text-fuchsia-200">
+          ${esc(f)}
+          <button onclick="removeFriendTag(${i})" class="text-fuchsia-300 hover:text-white" aria-label="Remove ${esc(f)}">×</button>
+        </span>`).join("");
+    }
+
+    function addFriendTag() {
+      const input = $("friend-name-input");
+      const name = input.value.trim().slice(0, 24);
+      if (!name) return;
+      if (friends.some((f) => f.toLowerCase() === name.toLowerCase())) { toast("Already added"); input.value = ""; return; }
+      friends.push(name);
+      input.value = "";
+      input.focus();
+      renderFriendTags();
+    }
+
+    function removeFriendTag(i) {
+      friends.splice(i, 1);
+      renderFriendTags();
+    }
+
+    function pickQuestions(count) {
+      const all = ALL_QUESTIONS.map((_, i) => i);
+      if (count >= all.length) return all;
+      const shuffled = [...all].sort(() => Math.random() - 0.5);
+      return shuffled.slice(0, count).sort((a, b) => a - b);
+    }
+
+    async function createRoom() {
+      const hostName = $("host-name-input").value.trim().slice(0, 24);
+      const err = $("host-error");
+      err.classList.add("hidden");
+      if (!hostName) { err.textContent = "Add your name first."; err.classList.remove("hidden"); return; }
+      if ($("friend-name-input").value.trim()) addFriendTag();
+
+      const btn = $("create-room-btn");
+      btn.disabled = true;
+      btn.textContent = "Creating room...";
+
+      playerId = randId();
+      const count = parseInt($("question-count-select").value, 10);
+      const data = {
+        createdAt: Date.now(),
+        hostId: playerId,
+        hostName,
+        friends: [...friends],
+        players: { [playerId]: { name: hostName, joinedAt: Date.now() } },
+        status: "lobby",
+        qList: pickQuestions(count),
+        current: 0,
+        options: [],
+        answers: {}
+      };
+
+      try {
+        let code = makeCode();
+        try {
+          for (let tries = 0; tries < 5 && (await store.get(code)); tries++) code = makeCode();
+          await store.set(code, data);
+        } catch (e) {
+          if (store !== FireStore) throw e;
+          console.error("Firebase unavailable, falling back to local mode", e);
+          useLocalMode(e && e.code === "permission-denied"
+            ? "Firebase blocked this room (check your Firestore security rules), so it only syncs between tabs on this device."
+            : "Couldn't reach Firebase, so this room only syncs between tabs on this device.");
+          await store.set(code, data);
+        }
+        enterRoom(code);
+      } catch (e) {
+        console.error(e);
+        err.textContent = "Couldn't create the room. Try again.";
+        err.classList.remove("hidden");
+      } finally {
+        btn.disabled = false;
+        btn.innerHTML = "Create Room &amp; Get Code →";
+      }
+    }
+
+    /* ---------------- Join ---------------- */
+    async function joinRoom() {
+      const code = $("join-code-input").value.trim().toUpperCase();
+      const name = $("join-name-input").value.trim().slice(0, 24);
+      const err = $("join-error");
+      const fail = (msg) => { err.textContent = msg; err.classList.remove("hidden"); };
+      err.classList.add("hidden");
+      if (code.length !== 4) return fail("Room codes are 4 characters.");
+      if (!name) return fail("Add your name so people know who to blame.");
+
+      const btn = $("join-room-btn");
+      btn.disabled = true;
+      try {
+        let data = null;
+        try {
+          data = await store.get(code);
+        } catch (e) {
+          console.error(e);
+          if (store === FireStore && (await LocalStore.get(code))) {
+            useLocalMode("Couldn't reach Firebase, so this room only syncs between tabs on this device.");
+            data = await LocalStore.get(code);
+          } else {
+            return fail("Couldn't reach the game server. Check your connection.");
+          }
+        }
+        if (!data && store === FireStore && (await LocalStore.get(code))) {
+          useLocalMode("This room was created in local mode, so it only syncs between tabs on this device.");
+          data = await LocalStore.get(code);
+        }
+        if (!data) return fail("No room with that code. Double-check the group chat.");
+
+        const existing = Object.entries(data.players || {}).find(([, p]) => p.name.toLowerCase() === name.toLowerCase());
+        const saved = loadSession();
+        if (saved && saved.code === code && data.players && data.players[saved.pid]) {
+          playerId = saved.pid;
+        } else if (existing) {
+          return fail("Someone in this room already has that name.");
+        } else {
+          playerId = randId();
+          await store.update(code, { [`players.${playerId}`]: { name, joinedAt: Date.now() } });
+        }
+        enterRoom(code);
+      } catch (e) {
+        console.error(e);
+        fail("Couldn't join the room. Try again.");
+      } finally {
+        btn.disabled = false;
+      }
+    }
+
+    function saveSession() {
+      sessionStorage.setItem("srl_session", JSON.stringify({ code: roomCode, pid: playerId, local: store === LocalStore }));
+    }
+    function loadSession() {
+      try { return JSON.parse(sessionStorage.getItem("srl_session")); } catch { return null; }
+    }
+
+    function enterRoom(code) {
+      roomCode = code;
+      saveSession();
+      const url = new URL(location.href);
+      url.searchParams.set("room", code);
+      history.replaceState(null, "", url);
+      $("room-code-display").textContent = code;
+      $("lobby-code").textContent = code;
+      $("room-badge").classList.remove("hidden");
+      $("room-badge").classList.add("flex");
+      if (unsubscribe) unsubscribe();
+      unsubscribe = store.subscribe(code, onRoomUpdate);
+    }
+
+    function copyRoomInvite() {
+      const url = new URL(location.origin + location.pathname);
+      url.searchParams.set("room", roomCode);
+      copyText(`🎄 Join our Dabble Treble Christmas Quiz!\nRoom code: ${roomCode}\n${url.toString()}`);
+      toast("Invite copied!");
+    }
+
+    /* ---------------- Game flow ---------------- */
+    function buildOptions() {
+      const names = [room.hostName, ...(room.friends || []), ...Object.values(room.players || {}).map((p) => p.name)];
+      const seen = new Set();
+      return names.filter((n) => { const k = n.toLowerCase(); if (seen.has(k)) return false; seen.add(k); return true; });
+    }
+
+    async function startQuiz() {
+      if (!isHost()) return;
+      const options = buildOptions();
+      if (options.length < 2) { toast("Add at least 2 names to vote on"); return; }
+      await store.update(roomCode, { status: "question", current: 0, options });
+    }
+
+    async function submitAnswer(value) {
+      if (!room || room.status !== "question") return;
+      const qi = room.current;
+      if (answersFor(qi)[playerId] !== undefined) return;
+      $("q-options").innerHTML = "";
+      $("q-text-area-wrap").classList.add("hidden");
+      $("q-waiting-state").classList.remove("hidden");
+      try {
+        await store.submitAnswer(roomCode, qi, playerId, value);
+      } catch (e) {
+        console.error(e);
+        toast("Answer didn't send. Try again.");
+        renderedQuestionKey = null;
+        renderQuestion();
+      }
+    }
+
+    function submitTextAnswer() {
+      const v = $("q-text-input").value.trim().slice(0, 280);
+      if (!v) { toast("Write something first"); return; }
+      submitAnswer(v);
+    }
+
+    async function forceRevealPoll() {
+      if (!isHost() || room.status !== "question") return;
+      await store.update(roomCode, { status: "reveal" });
+    }
+
+    async function nextQuestion() {
+      if (!isHost()) return;
+      const next = room.current + 1;
+      if (next >= room.qList.length) await store.update(roomCode, { status: "final" });
+      else await store.update(roomCode, { status: "question", current: next });
+    }
+
+    function playAgain() {
+      if (unsubscribe) unsubscribe();
+      sessionStorage.removeItem("srl_session");
+      location.href = location.origin + location.pathname;
+    }
+
+    /* ---------------- Rendering ---------------- */
+    function onRoomUpdate(data) {
+      if (!data) {
+        toast("That room no longer exists");
+        playAgain();
+        return;
+      }
+      room = data;
+      if (!room.players || !room.players[playerId]) {
+        sessionStorage.removeItem("srl_session");
+        showScreen("screen-join");
+        return;
+      }
+      switch (room.status) {
+        case "lobby": renderLobby(); break;
+        case "question": renderQuestion(); break;
+        case "reveal": renderReveal(); break;
+        case "final": renderFinal(); break;
+      }
+    }
+
+    function renderLobby() {
+      const players = Object.entries(room.players || {}).sort((a, b) => a[1].joinedAt - b[1].joinedAt);
+      $("lobby-player-count").textContent = `${players.length} joined`;
+      $("lobby-players-list").innerHTML = players.map(([id, p]) => `
+        <div class="rounded-xl bg-zinc-900 border ${id === playerId ? "border-fuchsia-500/50" : "border-zinc-800"} px-3 py-2.5 text-sm font-semibold flex items-center gap-2 truncate">
+          <span>${id === room.hostId ? "👑" : "🙂"}</span>
+          <span class="truncate">${esc(p.name)}${id === playerId ? ' <span class="text-zinc-500 font-normal">(you)</span>' : ""}</span>
+        </div>`).join("");
+      $("host-start-area").classList.toggle("hidden", !isHost());
+      $("guest-wait-area").classList.toggle("hidden", isHost());
+      showScreen("screen-lobby");
+    }
+
+    function renderQuestion() {
+      const q = currentQuestion();
+      const qi = room.current;
+      const total = room.qList.length;
+      const answers = answersFor(qi);
+      const answeredCount = Object.keys(answers).filter((id) => room.players[id]).length;
+      const pc = playerCount();
+      const mine = answers[playerId];
+      const locked = mine !== undefined;
+      const key = `${roomCode}:${qi}`;
+
+      const needsRender = renderedQuestionKey !== key || (!locked && q.type !== "text" && $("q-options").children.length === 0);
+
+      if (needsRender) {
+        renderedQuestionKey = key;
+        $("q-section-badge").textContent = q.section;
+        $("q-counter").textContent = `Q ${qi + 1} / ${total}`;
+        $("q-progress-bar").style.width = `${((qi + 1) / total) * 100}%`;
+        $("q-text").textContent = q.q;
+        if (!locked) {
+          $("q-text-input").value = "";
+          const opts = q.type === "mc" ? q.options : q.type === "friend" ? room.options : [];
+          $("q-options").innerHTML = opts.map((o) => `
+            <button data-value="${esc(o)}" class="answer-btn w-full text-left rounded-xl bg-zinc-950 hover:bg-fuchsia-500/15 border border-zinc-700 hover:border-fuchsia-500 px-4 py-3 font-semibold transition">
+              ${esc(o)}
+            </button>`).join("");
+          $("q-options").querySelectorAll(".answer-btn").forEach((b) => b.addEventListener("click", () => submitAnswer(b.dataset.value)));
+          $("q-options").classList.toggle("hidden", q.type === "text");
+          $("q-text-area-wrap").classList.toggle("hidden", q.type !== "text");
+        }
+      }
+
+      if (locked) {
+        $("q-options").innerHTML = "";
+        $("q-text-area-wrap").classList.add("hidden");
+      }
+      $("q-waiting-state").classList.toggle("hidden", !locked);
+      $("q-waiting-count").textContent = `Waiting for others... ${answeredCount} / ${pc} in`;
+      $("answered-status").textContent = `${answeredCount} / ${pc} answered`;
+      $("host-controls").classList.toggle("hidden", !isHost());
+      showScreen("screen-question");
+
+      if (pc > 0 && answeredCount >= pc && autoRevealSent !== key) {
+        autoRevealSent = key;
+        store.update(roomCode, { status: "reveal" }).catch(console.error);
+      }
+    }
+
+    function tally(qi, q) {
+      const counts = {};
+      const opts = q.type === "mc" ? q.options : room.options;
+      opts.forEach((o) => (counts[o] = 0));
+      Object.values(answersFor(qi)).forEach((v) => { counts[v] = (counts[v] || 0) + 1; });
+      return Object.entries(counts).sort((a, b) => b[1] - a[1]);
+    }
+
+    function renderReveal() {
+      const q = currentQuestion();
+      const qi = room.current;
+      $("reveal-q-text").textContent = q.q;
+      const answers = Object.values(answersFor(qi));
+
+      if (q.type === "text") {
+        $("reveal-results-container").innerHTML = answers.length
+          ? answers.map((a) => `<div class="rounded-xl bg-zinc-950 border border-zinc-800 px-4 py-3 text-sm leading-relaxed">“${esc(a)}”</div>`).join("")
+          : `<div class="text-center text-sm text-zinc-500">Nobody answered. Cowards.</div>`;
+      } else {
+        const rows = tally(qi, q);
+        const totalVotes = answers.length;
+        const top = rows.length ? rows[0][1] : 0;
+        $("reveal-results-container").innerHTML = (totalVotes === 0
+          ? `<div class="text-center text-sm text-zinc-500 pb-2">No votes this round.</div>` : "") +
+          rows.filter(([, c]) => c > 0 || totalVotes === 0).map(([name, c]) => {
+            const pct = totalVotes ? Math.round((c / totalVotes) * 100) : 0;
+            const winner = c > 0 && c === top;
+            return `
+              <div class="space-y-1">
+                <div class="flex items-center justify-between text-sm font-semibold">
+                  <span class="${winner ? "text-amber-300" : "text-zinc-200"}">${winner ? "👑 " : ""}${esc(name)}</span>
+                  <span class="font-mono text-xs text-zinc-400">${c} vote${c === 1 ? "" : "s"} · ${pct}%</span>
+                </div>
+                <div class="h-3 w-full bg-zinc-800 rounded-full overflow-hidden">
+                  <div class="h-full rounded-full ${winner ? "bg-gradient-to-r from-fuchsia-500 to-amber-400" : "bg-zinc-600"} transition-all duration-700" style="width:${pct}%"></div>
+                </div>
+              </div>`;
+          }).join("");
+      }
+
+      const last = room.current + 1 >= room.qList.length;
+      $("host-next-btn").textContent = last ? "See the Final Receipt 🧾" : "Next Question →";
+      $("host-next-btn").classList.toggle("hidden", !isHost());
+      $("guest-next-wait").classList.toggle("hidden", isHost());
+      showScreen("screen-reveal");
+    }
+
+    let receiptText = "";
+    function renderFinal() {
+      const crowns = {};
+      const titles = {};
+      const texts = [];
+      let votes = 0;
+
+      room.qList.forEach((qIndex, i) => {
+        const q = ALL_QUESTIONS[qIndex];
+        const answers = Object.values(answersFor(i));
+        votes += answers.length;
+        if (q.type === "text") {
+          if (answers.length) texts.push({ q: q.q, a: answers[Math.floor(Math.random() * answers.length)] });
+          return;
+        }
+        if (q.type !== "friend" || !answers.length) return;
+        const rows = tally(i, q);
+        const top = rows[0][1];
+        rows.filter(([, c]) => c === top && c > 0).forEach(([name]) => {
+          crowns[name] = (crowns[name] || 0) + 1;
+          (titles[name] = titles[name] || []).push(q.q);
+        });
+      });
+
+      const ranked = Object.entries(crowns).sort((a, b) => b[1] - a[1]);
+      const date = new Date().toLocaleString(undefined, { dateStyle: "medium", timeStyle: "short" });
+      $("receipt-date").textContent = `${date} · ROOM ${roomCode}`;
+
+      let html = "";
+      let txt = `🧾 DABBLE TREBLE CHRISTMAS QUIZ — OFFICIAL RECEIPT\n${date}\n\n`;
+
+      if (ranked.length) {
+        const [mvp, mvpCount] = ranked[0];
+        html += `
+          <div class="text-center py-1">
+            <div class="text-xs uppercase tracking-widest text-zinc-500">Most Exposed</div>
+            <div class="text-2xl font-bold">${esc(mvp)}</div>
+            <div class="text-xs text-zinc-500">${mvpCount} crown${mvpCount === 1 ? "" : "s"} of shame</div>
+          </div>
+          <div class="border-t border-dashed border-zinc-300"></div>`;
+        txt += `🏆 MOST EXPOSED: ${mvp} (${mvpCount} crowns)\n\n`;
+
+        ranked.forEach(([name, c]) => {
+          const t = titles[name][Math.floor(Math.random() * titles[name].length)];
+          html += `
+            <div>
+              <div class="flex justify-between gap-2 font-bold"><span class="truncate">${esc(name)}</span><span>x${c}</span></div>
+              <div class="text-xs text-zinc-600 leading-snug">${esc(t)}</div>
+            </div>`;
+          txt += `👑 ${name} x${c}\n   ${t}\n`;
+        });
+      } else {
+        html += `<div class="text-center text-zinc-500">No votes recorded. Suspiciously innocent.</div>`;
+        txt += `No votes recorded. Suspiciously innocent.\n`;
+      }
+
+      if (texts.length) {
+        html += `<div class="border-t border-dashed border-zinc-300 pt-3 space-y-2">
+          <div class="text-xs uppercase tracking-widest text-zinc-500">Quotes for the Record</div>
+          ${texts.map((t) => `<div class="text-xs"><div class="text-zinc-500">${esc(t.q)}</div><div class="font-bold">“${esc(t.a)}”</div></div>`).join("")}
+        </div>`;
+        txt += `\n📝 QUOTES FOR THE RECORD\n` + texts.map((t) => `${t.q}\n“${t.a}”`).join("\n") + "\n";
+      }
+
+      html += `
+        <div class="border-t border-dashed border-zinc-300 pt-3 text-xs space-y-1">
+          <div class="flex justify-between"><span>QUESTIONS</span><span>${room.qList.length}</span></div>
+          <div class="flex justify-between"><span>PLAYERS</span><span>${playerCount()}</span></div>
+          <div class="flex justify-between"><span>ANSWERS CAST</span><span>${votes}</span></div>
+          <div class="flex justify-between font-bold"><span>FRIENDSHIPS DAMAGED</span><span>ALL</span></div>
+        </div>`;
+      txt += `\nQuestions: ${room.qList.length} · Players: ${playerCount()} · Answers cast: ${votes}\nTHANK YOU FOR RUINING THIS FRIENDSHIP`;
+
+      $("receipt-awards").innerHTML = html;
+      receiptText = txt;
+      showScreen("screen-final");
+    }
+
+    function copyFinalReceipt() {
+      copyText(receiptText);
+      toast("Receipt copied!");
+    }
+
+    /* ---------------- Boot ---------------- */
+    $("join-code-input").addEventListener("input", (e) => { e.target.value = e.target.value.toUpperCase().replace(/[^A-Z0-9]/g, ""); });
+
+    (async function boot() {
+      const params = new URLSearchParams(location.search);
+      const code = (params.get("room") || "").toUpperCase();
+      if (!code) return;
+      const saved = loadSession();
+      if (saved && saved.code === code && saved.pid) {
+        try {
+          if (saved.local) useLocalMode("This room was created in local mode, so it only syncs between tabs on this device.");
+          const data = await store.get(code);
+          if (data && data.players && data.players[saved.pid]) {
+            playerId = saved.pid;
+            enterRoom(code);
+            return;
+          }
+        } catch (e) { console.error(e); }
+      }
+      $("join-code-input").value = code;
+      showScreen("screen-join");
+      $("join-name-input").focus();
+    })();
+
+    Object.assign(window, {
+      showScreen, addFriendTag, removeFriendTag, createRoom, joinRoom, copyRoomInvite,
+      startQuiz, submitTextAnswer, forceRevealPoll, nextQuestion, copyFinalReceipt, playAgain
+    });
+  </script>
+</body>
+</html>
