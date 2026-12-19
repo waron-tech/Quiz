@@ -437,17 +437,18 @@
       toast._t = setTimeout(() => el.classList.add("hidden"), 2200);
     }
 
-    function showScreen(id) {
+    // FIX: Exposed on window so inline onclick handlers inside <script type="module"> work!
+    window.showScreen = function(id) {
       ["screen-home","screen-missing-room","screen-host-setup","screen-join","screen-lobby","screen-mode-vote","screen-question","screen-reveal","screen-final"]
         .forEach(s => document.getElementById(s).classList.toggle("hidden", s !== id));
-    }
+    };
 
     window.goHome = function() {
       currentRoomCode = null;
       currentRoom = null;
       document.getElementById("room-badge").classList.add("hidden");
       history.replaceState({}, "", window.location.pathname);
-      showScreen("screen-home");
+      window.showScreen("screen-home");
     };
 
     function setSyncBanner(text, mode, ok = true) {
@@ -647,7 +648,7 @@
       const room = await fetchRoom(code);
       if (!room) {
         document.getElementById("missing-room-code").textContent = code;
-        showScreen("screen-missing-room");
+        window.showScreen("screen-missing-room");
         return;
       }
       if (!room.players.some(p => p.id === myPlayerId)) {
@@ -886,7 +887,7 @@
       document.getElementById("custom-q-box").classList.toggle("hidden", !r.options.customq);
       const mine = (r.customQuestions || []).filter(x => x.by === myPlayerId).length;
       document.getElementById("custom-q-count").textContent = `${mine} / 2 submitted`;
-      showScreen("screen-lobby");
+      window.showScreen("screen-lobby");
     }
 
     function renderModeVote() {
@@ -911,7 +912,7 @@
       document.getElementById("mode-vote-cards").innerHTML = cards.join("");
       document.getElementById("mode-vote-tally").textContent = `${Object.keys(votes).length} / ${r.players.length} voted`;
       document.getElementById("host-finalize-vote-btn").classList.toggle("hidden", r.hostId !== myPlayerId);
-      showScreen("screen-mode-vote");
+      window.showScreen("screen-mode-vote");
     }
 
     function renderQuestion() {
@@ -967,7 +968,7 @@
       document.getElementById("q-waiting-count").textContent = `${votedCount} / ${r.players.length} voted`;
       document.getElementById("reactions-bar").classList.toggle("hidden", !r.options.reactions);
       document.getElementById("host-q-controls").classList.toggle("hidden", r.hostId !== myPlayerId);
-      showScreen("screen-question");
+      window.showScreen("screen-question");
     }
 
     function renderReveal() {
@@ -1015,7 +1016,7 @@
       const isHost = r.hostId === myPlayerId;
       document.getElementById("host-next-area").classList.toggle("hidden", !isHost);
       document.getElementById("guest-next-area").classList.toggle("hidden", isHost);
-      showScreen("screen-reveal");
+      window.showScreen("screen-reveal");
     }
 
     function renderFinal() {
@@ -1037,7 +1038,7 @@
       ];
       document.getElementById("receipt-room").textContent = `Room ${r.code}`;
       document.getElementById("receipt-awards").innerHTML = lines.map(l => `<div class="py-1 border-b border-zinc-300">${l}</div>`).join("");
-      showScreen("screen-final");
+      window.showScreen("screen-final");
     }
 
     window.copyReceipt = async function() {
@@ -1078,7 +1079,7 @@
           handleRoomUpdate(room);
         } else {
           document.getElementById("missing-room-code").textContent = urlCode;
-          showScreen("screen-missing-room");
+          window.showScreen("screen-missing-room");
         }
       });
     }
