@@ -1550,7 +1550,9 @@
     }
 
     const isHost = () => room && room.hostId === playerId;
-    const playerEntries = () => Object.entries(room?.players || {}).sort((a, b) => (a[1].joinedAt || 0) - (b[1].joinedAt || 0));
+    // A room's player map is not ordered. Use join order, with a stable tie-break.
+    const playerEntries = (r = room) => Object.entries(r?.players || {}).sort(([aId, a], [bId, b]) =>
+      (a.joinedAt || 0) - (b.joinedAt || 0) || (aId < bId ? -1 : aId > bId ? 1 : 0));
     const playerCount = () => playerEntries().length;
 
     // Restored from index (1).html: merges hostName, friends roster, and all joined players
@@ -1559,7 +1561,7 @@
       const names = [
         r.hostName,
         ...(r.friends || []),
-        ...Object.values(r.players || {}).map((p) => p.name)
+        ...playerEntries(r).map(([, p]) => p.name)
       ].filter(Boolean);
       const seen = new Set();
       return names.filter((n) => {
@@ -1732,8 +1734,10 @@
             return null;
           }
           joinedAs = pid;
+          // Append new arrivals even when their device clock runs behind.
+          const latestJoin = Math.max(0, ...Object.values(fresh.players || {}).map(p => p.joinedAt || 0));
           return {
-            [`players.${pid}`]: { name, joinedAt: Date.now() },
+            [`players.${pid}`]: { name, joinedAt: Math.max(Date.now(), latestJoin + 1) },
             [`tokens.${pid}`]: { double: 1, expose: 1, sneak: 1 }
           };
         });
@@ -1935,7 +1939,12 @@
     const nameKey = name => name.toLowerCase();
     const isShielded = (cards, name) => (cards.shields || []).some(p => nameKey(p.name) === nameKey(name));
     const eligibleNames = (r, cards = getRoundCards(r)) => buildOptions(r).filter(n => !isShielded(cards, n));
-    const currentChoices = (r, cards = getRoundCards(r)) => cards.duel?.names || eligibleNames(r, cards);
+    function currentChoices(r, cards = getRoundCards(r)) {
+      const names = eligibleNames(r, cards);
+      const drawn = cards.duel?.names;
+      // 50:50 chooses who is eligible, not the order the buttons are shown.
+      return drawn ? names.filter(name => drawn.includes(name)) : names;
+    }
     const defenseDeadline = cards => {
       const start = cards.defense?.startedAt;
       return (typeof start === "number" ? start : start?.toMillis?.() || 0) + DEFEND_MS;
@@ -2232,11 +2241,11 @@
       line.classList.toggle("hidden", !text);
     }
 
-    function renderPowerCards(r, cards, paused) {
+    function renderPowerCards(r, cards, paused, choices) {
       const shields = (cards.shields || []).map(p => p.name);
       const names = new Intl.ListFormat("en-GB").format(shields);
       setCardLine("shield-status", names ? `🛡️ Shield: ${names} ${shields.length === 1 ? "is" : "are"} off this ballot.` + (cards.last === "shield" ? " Everyone votes again." : "") : "");
-      setCardLine("duel-status", cards.duel ? `⚡ 50:50: ${cards.duel.names.join(" vs ")}.` + (cards.last === "duel" ? " Everyone votes again." : "") : "");
+      setCardLine("duel-status", cards.duel ? `⚡ 50:50: ${choices.join(" vs ")}.` + (cards.last === "duel" ? " Everyone votes again." : "") : "");
       const ended = cards.last === "defend" && !paused;
       setCardLine("defend-reset-status", ended ? "Defence over. Everyone votes again." : "");
       $("round-card-status").classList.toggle("hidden", !names && !cards.duel && !ended);
@@ -2274,7 +2283,7 @@
       const paused = defenseRemaining(cards) > 0;
       const options = currentChoices(r, cards);
       clearTimeout(defenseTick);
-      renderPowerCards(r, cards, paused);
+      renderPowerCards(r, cards, paused, options);
 
       $("q-counter").textContent = `Q ${r.qIndex + 1} / ${r.questions.length}`;
       $("q-progress-bar").style.width = `${((r.qIndex + 1) / r.questions.length) * 100}%`;
