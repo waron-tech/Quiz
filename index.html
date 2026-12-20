@@ -20,8 +20,33 @@
     .pop-in { animation: popIn 0.2s ease-out forwards; }
     .float-emoji { animation: floatUp 1.4s ease-out forwards; }
     .power-card:disabled { opacity: .49; cursor: not-allowed; }
+    .power-card-icon { width: 1em; height: 1em; display: inline-block; vertical-align: -0.15em; }
     @media (max-width: 360px) { .power-card { font-size: 11px; } }
   </style>
+  <!--
+    Emoji icon artwork from Twemoji (https://github.com/jdecked/twemoji).
+    MIT License
+    Copyright (c) 2022-present Jason Sofonia & Justine De Caires
+    Copyright (c) 2014-2021 Twitter
+
+    Permission is hereby granted, free of charge, to any person obtaining a copy
+    of this software and associated documentation files (the "Software"), to deal
+    in the Software without restriction, including without limitation the rights
+    to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+    copies of the Software, and to permit persons to whom the Software is
+    furnished to do so, subject to the following conditions:
+
+    The above copyright notice and this permission notice shall be included in all
+    copies or substantial portions of the Software.
+
+    THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+    IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+    FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+    AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+    LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+    OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+    SOFTWARE.
+  -->
 </head>
 <body class="bg-zinc-950 text-zinc-100 min-h-screen flex flex-col">
 
@@ -293,19 +318,20 @@
         <div id="power-cards" class="rounded-xl border border-zinc-800 bg-zinc-950/70 p-3 space-y-2">
           <p class="text-xs font-bold uppercase tracking-wider text-zinc-300">Your cards <span class="ml-1 normal-case font-normal tracking-normal text-zinc-400">· one of each per game</span></p>
           <div class="grid grid-cols-2 sm:grid-cols-3 gap-1.5 text-center">
-            <button id="shield-card-btn" onclick="playPowerCard('shield')" class="power-card rounded-lg border border-sky-500/45 bg-sky-500/15 px-1 py-2 text-xs font-bold text-sky-100">Shield <span class="block text-[10px] font-normal mt-0.5"></span></button>
-            <button id="defend-card-btn" onclick="playPowerCard('defend')" class="power-card rounded-lg border border-emerald-500/45 bg-emerald-500/15 px-1 py-2 text-xs font-bold text-emerald-100">Defend Yourself <span class="block text-[10px] font-normal mt-0.5"></span></button>
-            <button id="duel-card-btn" onclick="playPowerCard('duel')" class="power-card rounded-lg border border-amber-500/45 bg-amber-500/15 px-1 py-2 text-xs font-bold text-amber-100">50:50 <span class="block text-[10px] font-normal mt-0.5"></span></button>
-            <button id="token-double-btn" onclick="toggleToken('double')" class="power-card rounded-lg bg-purple-500/20 border border-purple-500/40 text-purple-200 px-1 py-2 text-xs font-bold">✨ 2x Vote</button>
-            <button id="expose-card-btn" onclick="playExposeCard()" class="power-card rounded-lg bg-orange-500/20 border border-orange-500/40 text-orange-200 px-1 py-2 text-xs font-bold">👁️ Expose Card <span class="block text-[10px] font-normal mt-0.5"></span></button>
+            <button id="shield-card-btn" onclick="playPowerCard('shield')" class="power-card rounded-lg border border-sky-500/45 bg-sky-500/15 px-1 py-2 text-xs font-bold text-sky-100" aria-label="🛡️ Shield"><img class="power-card-icon" src="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAzNiAzNiI+PHBhdGggZmlsbD0iI0NDRDZERCIgZD0iTTMzIDNjLTctMy0xNS0zLTE1LTNTMTAgMCAzIDNDMCAxOCAzIDMxIDE4IDM2YzE1LTUgMTgtMTggMTUtMzN6Ii8+PHBhdGggZmlsbD0iIzU1QUNFRSIgZD0iTTE4IDMzLjg4NEM2LjQxMiAyOS43MjkgMS45NjEgMTkuODMxIDQuNzYgNC40NDQgMTEuMDYzIDIuMDI5IDE3LjkyOCAyIDE4IDJjLjA3MSAwIDYuOTU4LjA0IDEzLjI0IDIuNDQ0IDIuNzk5IDE1LjM4Ny0xLjY1MiAyNS4yODUtMTMuMjQgMjkuNDR6Ii8+PHBhdGggZmlsbD0iIzI2OSIgZD0iTTMxLjI0IDQuNDQ0QzI0Ljk1OCAyLjA0IDE4LjA3MSAyIDE4IDJ2MzEuODg0YzExLjU4OC00LjE1NSAxNi4wMzktMTQuMDUzIDEzLjI0LTI5LjQ0eiIvPjwvc3ZnPg==" alt="" aria-hidden="true"> Shield <span class="block text-[10px] font-normal mt-0.5"></span></button>
+            <button id="defend-card-btn" onclick="playPowerCard('defend')" class="power-card rounded-lg border border-emerald-500/45 bg-emerald-500/15 px-1 py-2 text-xs font-bold text-emerald-100" aria-label="🎤 Defend Yourself"><img class="power-card-icon" src="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAzNiAzNiI+PHBhdGggZmlsbD0iIzg4OTlBNiIgZD0iTTM1Ljk5OSAxMS45MTdjMCAzLjgwMy0zLjA4MiA2Ljg4NS02Ljg4NSA2Ljg4NS0zLjgwMiAwLTYuODg0LTMuMDgyLTYuODg0LTYuODg1IDAtMy44MDIgMy4wODItNi44ODQgNi44ODQtNi44ODQgMy44MDMgMCA2Ljg4NSAzLjA4MiA2Ljg4NSA2Ljg4NHoiLz48cGF0aCBmaWxsPSIjMzEzNzNEIiBkPSJNMzIuODEgMTguNTY4Yy0uMzM2LjMzNi0uODgxLjMzNi0xLjIxNyAwTDIyLjQ2NiA5LjQ0Yy0uMzM2LS4zMzYtLjMzNi0uODgxIDAtMS4yMTdsMS4yMTctMS4yMTdjLjMzNi0uMzM2Ljg4MS0uMzM2IDEuMjE3IDBsOS4xMjcgOS4xMjhjLjMzNi4zMzYuMzM2Ljg4MSAwIDEuMjE3bC0xLjIxNyAxLjIxN3ptLTYuMDcxLjEzNmwtNC4zMjUtNC4zMjdjLS43NzgtLjc3OS0xLjk5NS0uNzMzLTIuNzE5LjEwMWwtOS4xNTggMTAuNTc0Yy0xLjIxOSAxLjQwOC0xLjQ2MSAzLjM1NC0uNzExIDQuNzNsLTQuOTExIDQuOTEyIDEuNDA5IDEuNDA5IDQuODc3LTQuODc3YzEuMzgxLjg0IDMuNDExLjYwOSA0Ljg2Mi0uNjQ4bDEwLjU3NS05LjE1N2MuODM0LS43MjMuODgxLTEuOTQuMTAxLTIuNzE3eiIvPjxwYXRoIGZpbGw9IiM1NUFDRUUiIGQ9Ik00IDZ2OC4xMjJDMy42ODYgMTQuMDQ3IDMuMzUyIDE0IDMgMTRjLTEuNjU3IDAtMyAuODk2LTMgMnMxLjM0MyAyIDMgMiAzLS44OTYgMy0yVjkuODg5bDUgMi4yMjJ2NS4wMTFjLS4zMTQtLjA3NS0uNjQ4LS4xMjItMS0uMTIyLTEuNjU3IDAtMyAuODk2LTMgMnMxLjM0MyAyIDMgMiAyLjk5OS0uODk2IDMtMnYtOUw0IDZ6bTE0LTV2OC4xMjNDMTcuNjg1IDkuMDQ4IDE3LjM1MyA5IDE3IDljLTEuNjU3IDAtMyAuODk1LTMgMiAwIDEuMTA0IDEuMzQzIDIgMyAyIDEuNjU2IDAgMy0uODk2IDMtMlYxaC0yeiIvPjwvc3ZnPg==" alt="" aria-hidden="true"> Defend Yourself <span class="block text-[10px] font-normal mt-0.5"></span></button>
+            <button id="duel-card-btn" onclick="playPowerCard('duel')" class="power-card rounded-lg border border-amber-500/45 bg-amber-500/15 px-1 py-2 text-xs font-bold text-amber-100" aria-label="🎲 50:50"><img class="power-card-icon" src="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAzNiAzNiI+PHBhdGggZmlsbD0iI0EwMDQxRSIgZD0iTTQgMTF2LjEzN2MwLS4wNDIuMDExLS4wODQuMDE1LS4xMjZMNCAxMXptMTMgMTEuMTM3Yy0uMTQ2LS4wNjctLjI4Ny0uMTQ1LS40MTItLjI0Nkw0LjU2NSAxMi4yNDVDNC4xODggMTEuOTQgNCAxMS41MzkgNCAxMS4xMzd2MTIuMjM4YzAgMi4wNDIgMS4wOTMgMi40ODQgMS4wOTMgMi40ODRsMTEuNTc0IDkuMDk5Yy4yMDUuMTYxLjM3Ny4yNTkuNTI4LjMxOC0uMTE0LS4xNzQtLjE5NS0uMzc1LS4xOTUtLjYwNFYyMi4xMzd6bS04Ljc3My4zNjNjLS45OTQgMC0yLjAzMy0xLjAwNy0yLjMxOS0yLjI1LS4yODctMS4yNDIuMjg3LTIuMjQ5IDEuMjgtMi4yNDkuOTk0IDAgMi4wMzMgMS4wMDcgMi4zMTkgMi4yNDkuMjg3IDEuMjQzLS4yODYgMi4yNS0xLjI4IDIuMjV6TTEzLjgxIDMwYy0uOTk0IDAtMi4wMzMtMS4wMDgtMi4zMTktMi4yNS0uMjg3LTEuMjQzLjI4Ny0yLjI1IDEuMjgxLTIuMjVzMi4wMzMgMS4wMDcgMi4zMTkgMi4yNWMuMjg2IDEuMjQyLS4yODcgMi4yNS0xLjI4MSAyLjI1eiIvPjxwYXRoIGZpbGw9IiNERDJFNDQiIGQ9Ik0zMS40MzUgMTIuMTYxbC0xMi4xMDQgOS43M2MtLjEwMi4wODMtLjIxNC4xNTItLjMzMS4yMTJ2MTIuNTY5YzAgLjIzMy0uMDgzLjQzNy0uMi42MTQuMTU1LS4wNTguMzM1LS4xNi41NDgtLjMyOCAxLjgyMS0xLjQzMiAxMS41ODgtOS4wOTkgMTEuNTg4LTkuMDk5UzMyIDI1LjQxNyAzMiAyMy4zNzVWMTEuMDUzYzAgLjQwMi0uMTg4LjgwMy0uNTY1IDEuMTA4em0tNy40NTcgMTYuNzMxYy0uMjQyIDEuMTM3LTEuMTE5IDIuMDU4LTEuOTU4IDIuMDU4LS44MzggMC0xLjMyMi0uOTIxLTEuMDgtMi4wNTguMjQyLTEuMTM3IDEuMTE4LTIuMDU4IDEuOTU3LTIuMDU4czEuMzIyLjkyMSAxLjA4MSAyLjA1OHptMy41MzgtNS4yNzFjLS4yNTQgMS4xNzItMS4xNzggMi4xMjEtMi4wNjIgMi4xMjEtLjg4MyAwLTEuMzkyLS45NDktMS4xMzgtMi4xMjEuMjU1LTEuMTcyIDEuMTc5LTIuMTIxIDIuMDYxLTIuMTIxLjg4NSAwIDEuMzk0Ljk0OSAxLjEzOSAyLjEyMXptMy4wNjMtNS4xMDVjLS4yNTEgMS4xMTUtMS4xNjMgMi4wMTctMi4wMzUgMi4wMTctLjg3MiAwLTEuMzc1LS45MDItMS4xMjMtMi4wMTcuMjUxLTEuMTEzIDEuMTYyLTIuMDE2IDIuMDM0LTIuMDE2Ljg3MyAwIDEuMzc2LjkwMyAxLjEyNCAyLjAxNnptMS40MTUtNy41MTFjLjAwMS4wMTYuMDA2LjAzMi4wMDYuMDQ4VjExbC0uMDA2LjAwNXoiLz48cGF0aCBmaWxsPSIjRUE1OTZFIiBkPSJNMzEuNDM1IDkuOTQ1TDE5LjI4OS41Yy0uNzUzLS42MS0xLjk4OC0uNjEtMi43NDIgMEw0LjU2NSAxMC4wMjljLS4zMzguMjczLS41MTUuNjI0LS41NTEuOTgzLS4wMDMuMDQyLS4wMTQuMDgzLS4wMTQuMTI1IDAgLjQwMi4xODguODAzLjU2NSAxLjEwOGwxMi4wMjMgOS42NDZjLjEyNS4xMDEuMjY1LjE3OC40MTIuMjQ2djEyLjUzNWMwIC4yMjkuMDgxLjQzLjE5NC42MDQuMTgxLjI4LjQ2Ni40NzQuODA2LjQ3NC4zMzYgMCAuNjE5LS4xOS44LS40NjQuMTE3LS4xNzYuMi0uMzguMi0uNjE0VjIyLjEwM2MuMTE3LS4wNi4yMjktLjEyOS4zMzEtLjIxMmwxMi4xMDQtOS43M2MuMzc3LS4zMDUuNTY1LS43MDYuNTY1LTEuMTA4IDAtLjAxNi0uMDA1LS4wMzItLjAwNi0uMDQ5LS4wMTQtLjM4NS0uMTk4LS43NjctLjU1OS0xLjA1OXpNMTguNSA4LjY2N2MxLjYxIDAgMi45MTYgMS4wNDQgMi45MTYgMi4zMzMgMCAxLjI4OS0xLjMwNiAyLjMzMy0yLjkxNiAyLjMzMy0xLjYxMSAwLTIuOTE2LTEuMDQ0LTIuOTE2LTIuMzMzIDAtMS4yODkgMS4zMDUtMi4zMzMgMi45MTYtMi4zMzN6Ii8+PGVsbGlwc2UgZmlsbD0iI0ZGRiIgY3g9IjE4LjUiIGN5PSIxMSIgcng9IjIuOTE2IiByeT0iMi4zMzMiLz48cGF0aCBmaWxsPSIjRkZGIiBkPSJNMjkuNDU1IDE2LjVjLS44NzIgMC0xLjc4My45MDMtMi4wMzQgMi4wMTYtLjI1MiAxLjExNS4yNTEgMi4wMTcgMS4xMjMgMi4wMTdzMS43ODQtLjkwMiAyLjAzNS0yLjAxN2MuMjUyLTEuMTEzLS4yNTEtMi4wMTYtMS4xMjQtMi4wMTZ6bS0zLjA3NyA1Yy0uODgzIDAtMS44MDcuOTQ5LTIuMDYxIDIuMTIxLS4yNTQgMS4xNzIuMjU1IDIuMTIxIDEuMTM4IDIuMTIxLjg4NCAwIDEuODA4LS45NDkgMi4wNjItMi4xMjEuMjU0LTEuMTcyLS4yNTUtMi4xMjEtMS4xMzktMi4xMjF6bS0zLjQ4MiA1LjMzNGMtLjgzOSAwLTEuNzE1LjkyMS0xLjk1NyAyLjA1OC0uMjQyIDEuMTM3LjI0MiAyLjA1OCAxLjA4IDIuMDU4LjgzOSAwIDEuNzE2LS45MjEgMS45NTgtMi4wNTguMjQyLTEuMTM3LS4yNDItMi4wNTgtMS4wODEtMi4wNTh6Ii8+PHBhdGggZmlsbD0iI0UxRThFRCIgZD0iTTcuMTg4IDE4LjAwMWMtLjk5NCAwLTEuNTY3IDEuMDA3LTEuMjggMi4yNDkuMjg3IDEuMjQzIDEuMzI1IDIuMjUgMi4zMTkgMi4yNXMxLjU2Ny0xLjAwNyAxLjI4LTIuMjVjLS4yODYtMS4yNDItMS4zMjUtMi4yNDktMi4zMTktMi4yNDl6bTUuNTgzIDcuNDk5Yy0uOTk0IDAtMS41NjcgMS4wMDctMS4yODEgMi4yNS4yODcgMS4yNDIgMS4zMjYgMi4yNSAyLjMyIDIuMjUuOTk0IDAgMS41NjctMS4wMDggMS4yODEtMi4yNS0uMjg3LTEuMjQzLTEuMzI2LTIuMjUtMi4zMi0yLjI1eiIvPjwvc3ZnPg==" alt="" aria-hidden="true"> 50:50 <span class="block text-[10px] font-normal mt-0.5"></span></button>
+            <button id="token-double-btn" onclick="toggleToken('double')" class="power-card rounded-lg border border-purple-500/45 bg-purple-500/15 px-1 py-2 text-xs font-bold text-purple-100" aria-label="✨ 2x Vote"><img class="power-card-icon" src="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAzNiAzNiI+PHBhdGggZmlsbD0iI0ZGQUMzMyIgZD0iTTM0LjM0NyAxNi44OTNsLTguODk5LTMuMjk0LTMuMzIzLTEwLjg5MWMtLjEyOC0uNDItLjUxNy0uNzA4LS45NTYtLjcwOC0uNDM5IDAtLjgyOC4yODgtLjk1Ni43MDhsLTMuMzIyIDEwLjg5MS04LjkgMy4yOTRjLS4zOTMuMTQ2LS42NTMuNTE5LS42NTMuOTM4IDAgLjQxOC4yNi43OTMuNjUzLjkzOGw4Ljg5NSAzLjI5MyAzLjMyNCAxMS4yMjNjLjEyNi40MjQuNTE2LjcxNS45NTkuNzE1LjQ0MiAwIC44MzMtLjI5MS45NTktLjcxNmwzLjMyNC0xMS4yMjMgOC44OTYtMy4yOTNjLjM5MS0uMTQ0LjY1Mi0uNTE4LjY1Mi0uOTM3IDAtLjQxOC0uMjYxLS43OTItLjY1My0uOTM4eiIvPjxwYXRoIGZpbGw9IiNGRkNDNEQiIGQ9Ik0xNC4zNDcgMjcuODk0bC0yLjMxNC0uODU2LS45LTMuM2MtLjExOC0uNDM2LS41MTMtLjczOC0uOTY0LS43MzgtLjQ1MSAwLS44NDYuMzAyLS45NjUuNzM3bC0uOSAzLjMtMi4zMTMuODU2Yy0uMzkzLjE0NS0uNjUzLjUyLS42NTMuOTM4IDAgLjQxOC4yNi43OTMuNjUzLjkzOGwyLjMwMS44NTMuOTA3IDMuNjIyYy4xMTIuNDQ0LjUxMS43NTYuOTcuNzU2LjQ1OSAwIC44NTgtLjMxMi45Ny0uNzU3bC45MDctMy42MjIgMi4zMDEtLjg1M2MuMzkzLS4xNDQuNjUzLS41MTkuNjUzLS45MzcgMC0uNDE4LS4yNi0uNzkzLS42NTMtLjkzN3pNMTAuMDA5IDYuMjMxbC0yLjM2NC0uODc1LS44NzYtMi4zNjVjLS4xNDUtLjM5My0uNTE5LS42NTMtLjkzOC0uNjUzLS40MTggMC0uNzkyLjI2LS45MzguNjUzbC0uODc1IDIuMzY1LTIuMzY1Ljg3NWMtLjM5My4xNDYtLjY1My41Mi0uNjUzLjkzOCAwIC40MTguMjYuNzkzLjY1My45MzhsMi4zNjUuODc1Ljg3NSAyLjM2NWMuMTQ2LjM5My41Mi42NTMuOTM4LjY1My40MTggMCAuNzkyLS4yNi45MzgtLjY1M2wuODc1LTIuMzY1IDIuMzY1LS44NzVjLjM5My0uMTQ2LjY1My0uNTIuNjUzLS45MzggMC0uNDE4LS4yNi0uNzkyLS42NTMtLjkzOHoiLz48L3N2Zz4=" alt="" aria-hidden="true"> 2x Vote <span class="block text-[10px] font-normal mt-0.5"></span></button>
+            <button id="expose-card-btn" onclick="playExposeCard()" class="power-card rounded-lg border border-orange-500/45 bg-orange-500/15 px-1 py-2 text-xs font-bold text-orange-100" aria-label="👁️ Expose"><img class="power-card-icon" src="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAzNiAzNiI+PHBhdGggZmlsbD0iI0UxRThFRCIgZD0iTTM1LjA1OSAxOGMwIDMuMzA0LTcuNjQyIDExLTE3LjA2NyAxMUM4LjU2NiAyOSAuOTI1IDIyLjI0OS45MjUgMThjMC0zLjMxNCAzNC4xMzQtMy4zMTQgMzQuMTM0IDB6Ii8+PHBhdGggZmlsbD0iIzI5MkYzMyIgZD0iTTM1LjA1OSAxOEguOTI1YzAtMy4zMTMgNy42NDItMTEgMTcuMDY3LTExczE3LjA2NyA3LjY4NiAxNy4wNjcgMTF6Ii8+PHBhdGggZmlsbD0iI0Y1RjhGQSIgZD0iTTMzLjgxNyAxOGMwIDIuOTA0LTcuMDg3IDkuNjY3LTE1LjgyNiA5LjY2Ny04Ljc0IDAtMTUuODI1LTUuOTM1LTE1LjgyNS05LjY2NyAwLTIuOTEyIDcuMDg1LTkuNjY2IDE1LjgyNS05LjY2NkMyNi43MyA4LjMzMyAzMy44MTcgMTUuMDg4IDMzLjgxNyAxOHoiLz48Y2lyY2xlIGZpbGw9IiM4QjVFM0MiIGN4PSIxOCIgY3k9IjE4IiByPSI4LjQ1OCIvPjxjaXJjbGUgZmlsbD0iIzI5MkYzMyIgY3g9IjE4IiBjeT0iMTgiIHI9IjQuNzA4Ii8+PGNpcmNsZSBmaWxsPSIjRjVGOEZBIiBjeD0iMTQuOTgzIiBjeT0iMTUiIHI9IjIiLz48L3N2Zz4=" alt="" aria-hidden="true"> Expose <span class="block text-[10px] font-normal mt-0.5"></span></button>
           </div>
           <details class="text-xs text-zinc-400">
             <summary class="w-fit cursor-pointer py-1">How cards work</summary>
             <ul class="mt-1 grid gap-1.5">
-              <li><strong class="text-sky-200">Shield:</strong> take your name off this question. You still vote.</li>
-              <li><strong class="text-emerald-200">Defend Yourself:</strong> pause voting for 20 seconds so you can speak.</li>
-              <li><strong class="text-amber-200">50:50:</strong> draw two eligible names at random. Earlier votes don't affect the draw.</li>
-              <li>Play before results appear, even after voting. Each card makes everyone vote again.</li>
+              <li><strong class="text-sky-200">Shield:</strong> remove your name from this question's ballot. You can still vote. Everyone votes again.</li>
+              <li><strong class="text-emerald-200">Defend Yourself:</strong> pause voting for 20 seconds so you can speak, then everyone votes again.</li>
+              <li><strong class="text-amber-200">50:50:</strong> draw two eligible names at random. Earlier votes don't affect the draw. Everyone votes again.</li>
+              <li><strong class="text-purple-200">2x Vote:</strong> make your vote count twice this round. Choose it before you vote.</li>
+              <li><strong class="text-orange-200">Expose:</strong> reveal everyone's individual votes with the results. Play it before results appear.</li>
             </ul>
           </details>
         </div>
@@ -1209,7 +1235,157 @@
         "If this group split in half tomorrow, who would be the main reason?",
         "Who is the most dangerous person to hand the microphone to at a family dinner?",
         "Who owes this entire group a sincere apology after tonight?",
-        "Final friendship breaker: who actually needs to take a long, hard look in the mirror after this quiz?"
+        "Final friendship breaker: who actually needs to take a long, hard look in the mirror after this quiz?",
+        "Who peaks at 11 PM on a Friday and then ruins everyone's mood by midnight?",
+        "Who is the absolute worst person in this room to sit next to at a formal dinner?",
+        "Who gives life advice like they're qualified when their own life is a complete dumpster fire?",
+        "Who has the most unearned confidence in this entire friendship group?",
+        "Who thinks they're the mysterious main character when they're actually just annoying?",
+        "Who is most likely to peak in their 20s and talk about it until they're 75?",
+        "Who has the worst dress sense while genuinely believing they're a fashion icon?",
+        "Who talks the biggest game and delivers the absolute least?",
+        "Who is the most exhausting person to have a 10-minute conversation with?",
+        "Who repeats the same three stories every single time we hang out?",
+        "Who laughs the loudest at jokes they clearly didn't understand?",
+        "Who is most likely to confidently mispronounce a basic word and double down when corrected?",
+        "Who has the most punchable smug face when they win a petty argument?",
+        "Who would survive the shortest amount of time if their parents stopped helping them?",
+        "Who complains about being broke while holding a £7 iced latte?",
+        "Who is the biggest walking contradiction in this room?",
+        "Who acts like a genius because they read the headline of one article?",
+        "Who tries way too hard to be 'different' and ends up being completely basic?",
+        "Who has the most NPC energy when there's no drama happening?",
+        "Who would genuinely get voted off a reality TV show in Episode 1 for being unbearable?",
+        "Who thinks they're brutally honest when they're actually just rude?",
+        "Who gives the most unsolicited, terrible opinions nobody asked for?",
+        "Who is most likely to peak at the work Christmas party and have to transfer departments?",
+        "Who is the absolute last person you'd want giving the eulogy at your funeral?",
+        "Who would make a funeral about themselves?",
+        "Who has the most chaotic, low-effort approach to basic adulting?",
+        "Who still hasn't realised they're the problem in all their own stories?",
+        "Who tells a story where everyone else is 'crazy' and somehow they're always the saint?",
+        "Who is the most deluded about their own talent?",
+        "Who thinks they could fight a bear (or a professional boxer) and win?",
+        "Who is most likely to get humbled immediately in public?",
+        "Who has the most fragile ego in this entire room?",
+        "Who spirals into a 3-day sulk over a mildly sarcastic comment?",
+        "Who dishes out roasts all night and then goes dead silent the second one hits home?",
+        "Who is secretly praying this quiz ends before their name comes up again?",
+        "Who takes the worst selfies and still posts all seven of them?",
+        "Who edits their photos slightly too much and thinks nobody notices?",
+        "Who has the cringiest old social media posts still publicly visible?",
+        "Who acts like an influencer with 400 followers?",
+        "Who is most likely to post a gym mirror selfie after doing 12 minutes on the treadmill?",
+        "Who has the most pretentious taste in coffee, wine, or music?",
+        "Who pretends to like obscure bands or films just to sound cultured?",
+        "Who is the biggest name-dropper in the group?",
+        "Who exaggerates how busy they are while scrolling TikTok for 6 hours a day?",
+        "Who says 'I'm just really bad at texting' when they just don't like you?",
+        "Who leaves people on 'delivered' for three days while actively posting on Instagram?",
+        "Who is the biggest hypocrite about screen time and social media?",
+        "Who is most likely to give a speech at a wedding that gets cut off by the DJ?",
+        "Who would get rejected by a bouncer purely for their attitude?",
+        "Who gets way too loud after literally half a drink?",
+        "Who transforms into an entirely different (and much worse) person when drunk?",
+        "Who thinks they're hilarious when drunk when everyone is just babysitting them?",
+        "Who is the most painful person to share a taxi home with?",
+        "Who tries to start deep, tearful conversations at 3 AM in a kebab shop?",
+        "Who has the worst hangover complaints despite doing it to themselves every weekend?",
+        "Who says 'I'm never drinking again' the most often with the lowest success rate?",
+        "Who is the biggest lightweight trying to act like a heavy drinker?",
+        "Who always 'forgets' to buy their round and then suddenly feels sick?",
+        "Who is the cheapest person in this room?",
+        "Who acts generous with other people's money?",
+        "Who asks for a 'tiny bite' of your food and takes half the plate?",
+        "Who takes forever to get ready and still shows up looking like they rolled out of bed?",
+        "Who is chronically late and acts offended when everyone starts without them?",
+        "Who sends 'on my way!' while still in the shower?",
+        "Who lies about traffic when they haven't even put their shoes on?",
+        "Who is the worst driver in this group (and insists they're the best)?",
+        "Who shouldn't be allowed near a steering wheel or an electric scooter?",
+        "Who has the most embarrassing excuse for failing something simple?",
+        "Who blames Mercury in retrograde, the weather, or 'bad vibes' for their own terrible decisions?",
+        "Who is most likely to get scammed because they think they're smarter than the scammer?",
+        "Who falls for the most obvious clickbait and forwards it to the group chat?",
+        "Who argues with strangers in Facebook/Instagram comment sections?",
+        "Who would get ratioed immediately if they ever tried to go viral?",
+        "Who is most likely to accidentally expose their own insecurities while trying to roast someone else?",
+        "Who laughs like a cartoon villain when someone trips over?",
+        "Who has the most chaotic, unbothered lack of self-awareness?",
+        "Who chews slightly too loud and makes everyone around them silently rage?",
+        "Who leaves their wet towel on the bed and sees zero issue with it?",
+        "Who would be the worst person to be trapped with during a power cut?",
+        "Who would eat everyone else's emergency snacks on Day 1 of the apocalypse?",
+        "Who would panic first and contribute the least in a survival situation?",
+        "Who thinks they're street smart despite locking themselves out twice a year?",
+        "Who is the most gullible person wearing a fake 'cynical' mask?",
+        "Who has the worst taste in TV shows and tries to force everyone to watch them?",
+        "Who hijacks the TV remote and puts on something nobody else wants?",
+        "Who gets weirdly competitive about trivial things nobody else cares about?",
+        "Who is the biggest sore winner who rubs it in for a week?",
+        "Who cheats at casual board games and gets mad when caught?",
+        "Who flips the Monopoly board (literally or emotionally)?",
+        "Who is the most likely to rage-quit a video game or pub quiz?",
+        "Who gets the most unnecessarily heated during a friendly debate?",
+        "Who changes the subject the second they're proven wrong?",
+        "Who whispers 'well, actually...' before saying something completely irrelevant?",
+        "Who tries to finish everyone else's sentences (and always guesses wrong)?",
+        "Who stares blankly at their phone while you're mid-sentence?",
+        "Who only listens to wait for their turn to speak?",
+        "Who steers every single conversation back to their job, gym routine, or ex?",
+        "Who talks about their ex like they're on a press tour?",
+        "Who keeps going back to the exact same red flag and acting shocked every time?",
+        "Who ignores 14 warnings from this group and then asks 'why didn't anyone tell me?'?",
+        "Who has the worst 'picker' in the history of dating?",
+        "Who falls for bare-minimum effort like it's a grand romantic gesture?",
+        "Who has the most delusional expectations for a partner compared to what they bring to the table?",
+        "Who ghosts people purely because they're too cowardly to send a two-line text?",
+        "Who still stalks people they haven't spoken to in four years?",
+        "Who would fail a lie detector test on the very first warm-up question?",
+        "Who has the most questionable 'side quests' they hide from everyone?",
+        "Who pretends to be mysterious when they're actually just boring?",
+        "Who peaked in school and never quite updated their personality?",
+        "Who is most likely to still bring up a minor achievement from five years ago?",
+        "Who acts like a stressed CEO when they only have two emails to send?",
+        "Who complains about their 'busy weekend' when they literally did one errand?",
+        "Who cancels plans to 'recharge their social battery' and spends the night doomscrolling?",
+        "Who expects a medal for doing the bare minimum of adult life?",
+        "Who makes a huge production out of a tiny paper cut or mild cold?",
+        "Who is the biggest drama magnet purely because they keep lighting matches?",
+        "Who claims they 'hate drama' while actively stirring the pot with a wooden spoon?",
+        "Who acts shocked when their own gossip comes back to bite them?",
+        "Who is the worst liar in the room (while thinking they're a mastermind)?",
+        "Who smiles politely while silently judging your entire outfit?",
+        "Who gives the fakest 'OMG we need to catch up soon!' in human history?",
+        "Who acts completely different the second someone attractive walks into the room?",
+        "Who throws their friends under the bus for a cheap laugh from a stranger?",
+        "Who is the biggest suck-up to bosses, teachers, or parents?",
+        "Who has the most embarrassing laugh when they're genuinely caught off guard?",
+        "Who snorts when they laugh and immediately gets mortified?",
+        "Who makes the weirdest faces when they're concentrating?",
+        "Who has the most chaotic sleep schedule and blames society for it?",
+        "Who refuses to go to bed before 2 AM and then complains about being tired at 9 AM?",
+        "Who lives off pure caffeine, spite, and zero nutrition?",
+        "Who hasn't cooked a proper meal from scratch in over a month?",
+        "Who thinks putting cheese on toast counts as 'culinary skill'?",
+        "Who would definitely poison everyone by accident at a dinner party?",
+        "Who buys organic groceries and lets them rot in the fridge every single week?",
+        "Who keeps 17 half-empty water bottles on their nightstand?",
+        "Who has a bedroom floor that legally qualifies as a hazard zone?",
+        "Who is the absolute messiest passenger in someone else's car?",
+        "Who leaves rubbish in the door pocket and pretends it wasn't theirs?",
+        "Who has the most annoying habit that everyone here secretly tolerates?",
+        "Who is the hardest person in this room to gently correct?",
+        "Who would read a brutally honest note about themselves and assume it was written about someone else?",
+        "Who is most likely to take this entire game way too personally?",
+        "Who is currently keeping score of who voted for them?",
+        "Who is pretending to laugh it off while actually planning revenge?",
+        "Who deserves the most humbling after tonight's results?",
+        "Who has been exposed as the biggest menace in the group?",
+        "Who got voted for the worst categories and somehow still has the nerve to look smug?",
+        "Who needs a PR team after this quiz?",
+        "Who should honestly just log off, sit down, and reflect for a week?",
+        "Final savage verdict: who got absolutely cooked the hardest tonight?"
       ]
     };
 
@@ -2091,11 +2267,10 @@
       $("token-double-btn").classList.toggle("hidden", !r.options.tokens || myTok.double <= 0 || !!confirmedVote);
       $("token-double-btn").disabled = paused || !!myVote || !!pendingCard;
       $("expose-card-btn").disabled = paused || !!pendingCard;
-      $("token-double-btn").textContent = `✨ 2x Vote (${myTok.double})${pendingTokens.double ? " ✓" : ""}`;
+      $("token-double-btn").innerHTML = `<img class="power-card-icon" src="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAzNiAzNiI+PHBhdGggZmlsbD0iI0ZGQUMzMyIgZD0iTTM0LjM0NyAxNi44OTNsLTguODk5LTMuMjk0LTMuMzIzLTEwLjg5MWMtLjEyOC0uNDItLjUxNy0uNzA4LS45NTYtLjcwOC0uNDM5IDAtLjgyOC4yODgtLjk1Ni43MDhsLTMuMzIyIDEwLjg5MS04LjkgMy4yOTRjLS4zOTMuMTQ2LS42NTMuNTE5LS42NTMuOTM4IDAgLjQxOC4yNi43OTMuNjUzLjkzOGw4Ljg5NSAzLjI5MyAzLjMyNCAxMS4yMjNjLjEyNi40MjQuNTE2LjcxNS45NTkuNzE1LjQ0MiAwIC44MzMtLjI5MS45NTktLjcxNmwzLjMyNC0xMS4yMjMgOC44OTYtMy4yOTNjLjM5MS0uMTQ0LjY1Mi0uNTE4LjY1Mi0uOTM3IDAtLjQxOC0uMjYxLS43OTItLjY1My0uOTM4eiIvPjxwYXRoIGZpbGw9IiNGRkNDNEQiIGQ9Ik0xNC4zNDcgMjcuODk0bC0yLjMxNC0uODU2LS45LTMuM2MtLjExOC0uNDM2LS41MTMtLjczOC0uOTY0LS43MzgtLjQ1MSAwLS44NDYuMzAyLS45NjUuNzM3bC0uOSAzLjMtMi4zMTMuODU2Yy0uMzkzLjE0NS0uNjUzLjUyLS42NTMuOTM4IDAgLjQxOC4yNi43OTMuNjUzLjkzOGwyLjMwMS44NTMuOTA3IDMuNjIyYy4xMTIuNDQ0LjUxMS43NTYuOTcuNzU2LjQ1OSAwIC44NTgtLjMxMi45Ny0uNzU3bC45MDctMy42MjIgMi4zMDEtLjg1M2MuMzkzLS4xNDQuNjUzLS41MTkuNjUzLS45MzcgMC0uNDE4LS4yNi0uNzkzLS42NTMtLjkzN3pNMTAuMDA5IDYuMjMxbC0yLjM2NC0uODc1LS44NzYtMi4zNjVjLS4xNDUtLjM5My0uNTE5LS42NTMtLjkzOC0uNjUzLS40MTggMC0uNzkyLjI2LS45MzguNjUzbC0uODc1IDIuMzY1LTIuMzY1Ljg3NWMtLjM5My4xNDYtLjY1My41Mi0uNjUzLjkzOCAwIC40MTguMjYuNzkzLjY1My45MzhsMi4zNjUuODc1Ljg3NSAyLjM2NWMuMTQ2LjM5My41Mi42NTMuOTM4LjY1My40MTggMCAuNzkyLS4yNi45MzgtLjY1M2wuODc1LTIuMzY1IDIuMzY1LS44NzVjLjM5My0uMTQ2LjY1My0uNTIuNjUzLS45MzggMC0uNDE4LS4yNi0uNzkyLS42NTMtLjkzOHoiLz48L3N2Zz4=" alt="" aria-hidden="true"> 2x Vote${pendingTokens.double ? " ✓" : ""}<span class="block text-[10px] font-normal mt-0.5"></span>`;
       const canExpose = r.options.exposeMode === "cards" && myTok.expose > 0 && !r.exposedRounds?.[qKey];
       $("expose-card-btn").classList.toggle("hidden", !canExpose);
-      $("expose-card-btn").textContent = `👁️ Play Expose Card (${myTok.expose})`;
-
+      $("expose-card-btn").innerHTML = `<img class="power-card-icon" src="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAzNiAzNiI+PHBhdGggZmlsbD0iI0UxRThFRCIgZD0iTTM1LjA1OSAxOGMwIDMuMzA0LTcuNjQyIDExLTE3LjA2NyAxMUM4LjU2NiAyOSAuOTI1IDIyLjI0OS45MjUgMThjMC0zLjMxNCAzNC4xMzQtMy4zMTQgMzQuMTM0IDB6Ii8+PHBhdGggZmlsbD0iIzI5MkYzMyIgZD0iTTM1LjA1OSAxOEguOTI1YzAtMy4zMTMgNy42NDItMTEgMTcuMDY3LTExczE3LjA2NyA3LjY4NiAxNy4wNjcgMTF6Ii8+PHBhdGggZmlsbD0iI0Y1RjhGQSIgZD0iTTMzLjgxNyAxOGMwIDIuOTA0LTcuMDg3IDkuNjY3LTE1LjgyNiA5LjY2Ny04Ljc0IDAtMTUuODI1LTUuOTM1LTE1LjgyNS05LjY2NyAwLTIuOTEyIDcuMDg1LTkuNjY2IDE1LjgyNS05LjY2NkMyNi43MyA4LjMzMyAzMy44MTcgMTUuMDg4IDMzLjgxNyAxOHoiLz48Y2lyY2xlIGZpbGw9IiM4QjVFM0MiIGN4PSIxOCIgY3k9IjE4IiByPSI4LjQ1OCIvPjxjaXJjbGUgZmlsbD0iIzI5MkYzMyIgY3g9IjE4IiBjeT0iMTgiIHI9IjQuNzA4Ii8+PGNpcmNsZSBmaWxsPSIjRjVGOEZBIiBjeD0iMTQuOTgzIiBjeT0iMTUiIHI9IjIiLz48L3N2Zz4=" alt="" aria-hidden="true"> Expose <span class="block text-[10px] font-normal mt-0.5"></span>`;
       const votedCount = Object.keys(roundVotes).length;
       $("q-waiting-label").textContent = paused ? "Voting paused" : confirmedVote ? "✓ Vote locked in" : pendingVote ? "Saving vote…" : cards.version ? "Vote again" : "Vote now";
       $("q-waiting-count").textContent = `${votedCount} / ${playerCount()} voted`;
